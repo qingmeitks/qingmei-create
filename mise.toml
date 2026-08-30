@@ -1,0 +1,4 @@
+[tools]
+npm = "11"
+pnpm = "11"
+node = "24"
