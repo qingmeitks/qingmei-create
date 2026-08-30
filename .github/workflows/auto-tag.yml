@@ -10,7 +10,7 @@ on:
 
 jobs:
   tag:
-    name: Create Git Tag
+    name: Create Git Tag on Version Bump
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -19,31 +19,50 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 2
 
-      - name: Get version from package.json
-        id: pkg_version
+      - name: Check if version changed in package.json
+        id: version_check
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "Current package.json version is v$VERSION"
+          CURR_VERSION=$(node -p "require('./package.json').version")
+          
+          # Get previous commit's version
+          if git rev-parse HEAD~1 >/dev/null 2>&1; then
+            PREV_VERSION=$(git show HEAD~1:package.json 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0, 'utf-8')).version" 2>/dev/null || echo "")
+          else
+            PREV_VERSION=""
+          fi
+
+          echo "Previous version: $PREV_VERSION"
+          echo "Current version:  $CURR_VERSION"
+
+          # Only trigger if PREV_VERSION exists AND is different from CURR_VERSION
+          if [ -n "$PREV_VERSION" ] && [ "$PREV_VERSION" != "$CURR_VERSION" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "version=$CURR_VERSION" >> $GITHUB_OUTPUT
+            echo "Version changed from $PREV_VERSION to $CURR_VERSION."
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "Version has not changed. Skipping tag creation."
+          fi
 
       - name: Check if tag already exists
+        if: steps.version_check.outputs.changed == 'true'
         id: check_tag
         run: |
-          TAG_NAME="v${{ steps.pkg_version.outputs.version }}"
+          TAG_NAME="v${{ steps.version_check.outputs.version }}"
           if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
             echo "exists=true" >> $GITHUB_OUTPUT
-            echo "Tag $TAG_NAME already exists, skipping tag creation."
+            echo "Tag $TAG_NAME already exists, skipping."
           else
             echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Tag $TAG_NAME does not exist yet."
+            echo "Tag $TAG_NAME is new."
           fi
 
       - name: Create and push tag
-        if: steps.check_tag.outputs.exists == 'false'
+        if: steps.version_check.outputs.changed == 'true' && steps.check_tag.outputs.exists == 'false'
         run: |
-          TAG_NAME="v${{ steps.pkg_version.outputs.version }}"
+          TAG_NAME="v${{ steps.version_check.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
