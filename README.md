@@ -1,4 +1,4 @@
-# @qingmei/create
+# @qingmeitks/create
 
 **English** | [简体中文](./README_ZH.md)
 
@@ -14,7 +14,7 @@
 - 🔷 **Dual Language Support**: Full support for TypeScript and JavaScript (ESM).
 - 🛠️ **Multi-Runtime & Package Managers**: Seamless compatibility with `pnpm`, `npm`, `yarn`, `bun`, and `deno`.
 - 🔄 **Instant Startup Version Check**: Automatically checks npm registry for newer versions and alerts before prompting.
-- 🛡️ **Binary Isolation**: Registered binary as `create-qingmei`, preventing conflicts with global `@qingmei/cli`.
+- 🛡️ **Binary Isolation**: Registered binary as `create-qingmei`, preventing conflicts with global `@qingmeitks/cli`.
 
 ---
 
@@ -24,19 +24,19 @@ No global installation required, run directly via your favorite package manager:
 
 ```bash
 # npm (Recommended)
-npm create @qingmei
+npm create @qingmeitks
 
 # pnpm
-pnpm create @qingmei
+pnpm create @qingmeitks
 
 # yarn
-yarn create @qingmei
+yarn create @qingmeitks
 
 # bun
-bun create @qingmei
+bun create @qingmeitks
 
 # deno
-deno run -A npm:@qingmei/create
+deno run -A npm:@qingmeitks/create
 ```
 
 ---
@@ -45,7 +45,7 @@ deno run -A npm:@qingmei/create
 
 ```text
 ┌────────────────────────────────────────────────────────┐
-│   🌱 Qingmei Backend Scaffolding @qingmei/create v0.1.0 │
+│   🌱 Qingmei Backend Scaffolding @qingmeitks/create v0.1.0 │
 │   Lightweight & Ultrafast Backend Project Generator    │
 └────────────────────────────────────────────────────────┘
 
@@ -87,11 +87,11 @@ deno run -A npm:@qingmei/create
 
 | Framework | TypeScript Template | JavaScript (ESM) Template | Highlights |
 | :--- | :--- | :--- | :--- |
-| **NestJS** | `templates/template-nestjs-ts` | - | Modular architecture, Controller / Service, Health Check |
-| **Express** | `templates/template-express-ts` | `templates/template-express-js` | `tsx` live reload / Native Node `--watch` |
-| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | `@koa/router` & onion-model centralized error middleware |
-| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | High performance, `@fastify/cors` included |
-| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | `@hono/node-server`, cross-runtime ready (Node/Bun/Deno) |
+| **NestJS** | `templates/template-nestjs-ts` | - | 1:1 `@nestjs/cli` aligned (Native ESM + Vitest + Oxlint + TS 6.x) |
+| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | 1:1 `create-hono` aligned (NodeNext + TS 7.x + Cross-runtime) |
+| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 production starter with `tsx` hot reload / Node `--watch` |
+| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Koa 3 onion model with `@koa/router` & error handling middleware |
+| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 high performance architecture with `@fastify/cors` & logger |
 
 Each template includes a ready-to-use health check endpoint (`GET /health`) and optimized scripts.
 
@@ -111,8 +111,18 @@ pnpm run dev
 # Production build
 pnpm run build
 
-# Run local CLI
-node dist/index.js
+# Run automated end-to-end scaffolding tests for all 9 templates
+pnpm test
+```
+
+### Official Template Synchronization & Maintenance
+
+```bash
+# 1. Automatically detect and update local blueprint dependencies (Express/Koa/Fastify, etc.)
+pnpm run sync:blueprints
+
+# 2. Synchronize all 9 templates (detect & update -> fetch official CLIs -> copy blueprints -> test verification)
+pnpm run sync:templates
 ```
 
 ### Global Link for Local Testing

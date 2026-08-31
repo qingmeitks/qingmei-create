@@ -2,17 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AppService {
-  getHello(): { message: string; timestamp: string } {
-    return {
-      message: 'Hello from NestJS backend! 🌱',
-      timestamp: new Date().toISOString(),
-    };
-  }
-
-  getHealth(): { status: string; uptime: number } {
-    return {
-      status: 'ok',
-      uptime: process.uptime(),
-    };
+  getHello(): string {
+    return 'Hello World!';
   }
 }

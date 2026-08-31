@@ -1,4 +1,4 @@
-# @qingmei/create
+# @qingmeitks/create
 
 [English](./README.md) | **简体中文**
 
@@ -14,7 +14,7 @@
 - 🔷 **双语言支持**：全面支持 TypeScript 与 JavaScript (ESM)。
 - 🛠️ **多运行时与包管理器**：无缝适配 `pnpm`、`npm`、`yarn`、`bun`、`deno`。
 - 🔄 **启动即时版本检测**：启动时自动检测最新版本，落后时友好提示升级命令。
-- 🛡️ **命令安全隔离**：二进制注册为 `create-qingmei`，与全局 `@qingmei/cli` 零冲突。
+- 🛡️ **命令安全隔离**：二进制注册为 `create-qingmei`，与全局 `@qingmeitks/cli` 零冲突。
 
 ---
 
@@ -24,19 +24,19 @@
 
 ```bash
 # npm (官方推荐)
-npm create @qingmei
+npm create @qingmeitks
 
 # pnpm
-pnpm create @qingmei
+pnpm create @qingmeitks
 
 # yarn
-yarn create @qingmei
+yarn create @qingmeitks
 
 # bun
-bun create @qingmei
+bun create @qingmeitks
 
 # deno
-deno run -A npm:@qingmei/create
+deno run -A npm:@qingmeitks/create
 ```
 
 ---
@@ -45,7 +45,7 @@ deno run -A npm:@qingmei/create
 
 ```text
 ┌────────────────────────────────────────────────────────┐
-│   🌱 青袂后端项目脚手架 @qingmei/create v0.1.0          │
+│   🌱 青袂后端项目脚手架 @qingmeitks/create v0.1.0        │
 │   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │
 └────────────────────────────────────────────────────────┘
 
@@ -87,11 +87,11 @@ deno run -A npm:@qingmei/create
 
 | 框架 | TypeScript 模板 | JavaScript (ESM) 模板 | 特性说明 |
 | :--- | :--- | :--- | :--- |
-| **NestJS** | `templates/template-nestjs-ts` | - | 模块化结构、Controller / Service、Health Check |
-| **Express** | `templates/template-express-ts` | `templates/template-express-js` | 集成 `tsx` 实时热更 / 原生 Node `--watch` |
-| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | 集成 `@koa/router` 与洋葱模型统一错误中间件 |
-| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | 高性能路由、`@fastify/cors` 预置 |
-| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | `@hono/node-server`，适配 Node/Bun/Deno 跨运行时 |
+| **NestJS** | `templates/template-nestjs-ts` | - | 官方 `@nestjs/cli` 1:1 对齐（原生 ESM + Vitest + Oxlint + TS 6.x） |
+| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | 官方 `create-hono` 1:1 对齐（NodeNext + TS 7.x + 跨运行时） |
+| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 生产版，集成 `tsx` 实时热更 / 原生 Node `--watch` |
+| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Koa 3 经典洋葱圈模型，集成 `@koa/router` 与统一错误中间件 |
+| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 高性能架构、`@fastify/cors` 与原生日志预置 |
 
 每个模板均预置了标准的健康检查端点（`GET /health`）以及经过优化的开发与构建脚本。
 
@@ -111,8 +111,18 @@ pnpm run dev
 # 生产构建
 pnpm run build
 
-# 本地运行测试
-node dist/index.js
+# 运行 9 套模板脚手架端到端自动化测试
+pnpm test
+```
+
+### 官方模板自动化同步与维护
+
+```bash
+# 1. 自动探测并升级本地蓝图依赖（Express/Koa/Fastify 等）
+pnpm run sync:blueprints
+
+# 2. 全量模板自动化同步（自动探测升级 + 官方 CLI 抓取 + 分发复制 + 全量单测验证）
+pnpm run sync:templates
 ```
 
 ### 全局调试软链接

@@ -1,4 +1,4 @@
-import Koa from 'koa';
+import Koa, { Context, Next } from 'koa';
 import Router from '@koa/router';
 import bodyParser from 'koa-bodyparser';
 import cors from '@koa/cors';
@@ -8,7 +8,7 @@ const router = new Router();
 const port = process.env.PORT || 3000;
 
 // Logger & Error Handling Middleware (Onion Model)
-app.use(async (ctx, next) => {
+app.use(async (ctx: Context, next: Next) => {
   const start = Date.now();
   try {
     await next();
@@ -27,14 +27,14 @@ app.use(async (ctx, next) => {
 app.use(cors());
 app.use(bodyParser());
 
-router.get('/', (ctx) => {
+router.get('/', (ctx: Context) => {
   ctx.body = {
     message: 'Hello from Koa + TypeScript! 🌱',
     timestamp: new Date().toISOString(),
   };
 });
 
-router.get('/health', (ctx) => {
+router.get('/health', (ctx: Context) => {
   ctx.body = {
     status: 'ok',
     uptime: process.uptime(),

@@ -32,8 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Fastify + JavaScript`: Fastify ESM server.
   - `Hono + TypeScript`: `@hono/node-server`, multi-runtime ready for Node/Bun/Deno.
   - `Hono + JavaScript`: Hono ESM server.
+- **Official Template Synchronization & Blueprint Tooling**:
+  - Added `npm run sync:blueprints` to automatically detect and upgrade local blueprint dependencies.
+  - Added `npm run sync:templates` to fetch official NestJS/Hono CLIs and distribute all 9 templates.
+  - Established `scripts/templates/` blueprint asset directory, eliminating hardcoded string templates.
+  - 100% strict alignment with latest official CLIs (NestJS 12 Native ESM/Vitest/Oxlint, Hono 4 TS 7.x, Fastify 5, Express 5, Koa 3).
 - **Multi-Runtime & Package Manager Support**:
   - Full support for `pnpm`, `npm`, `yarn`, `bun`, and `deno`.
   - Tailored startup command instructions based on user selection.
 - **Binary Isolation**:
-  - Registered as `create-qingmei`, preventing conflicts with `@qingmei/cli`.
+  - Registered as `create-qingmei`, preventing conflicts with `@qingmeitks/cli`.

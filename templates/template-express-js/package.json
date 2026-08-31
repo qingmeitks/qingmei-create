@@ -1,7 +1,7 @@
 {
   "name": "template-express-js",
   "version": "0.1.0",
-  "description": "Express JavaScript Starter (Production Standard)",
+  "description": "Express JavaScript Starter",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "node src/index.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.2"
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
   }
 }

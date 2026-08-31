@@ -13,13 +13,13 @@ import { PACKAGE_MANAGERS } from './config.js';
 import { promptProjectSetup } from './prompts.js';
 import { copyDir } from './utils.js';
 
-const PKG_NAME = '@qingmei/create';
+const PKG_NAME = '@qingmeitks/create';
 const CURRENT_VERSION = '0.1.0';
 
 async function main() {
   console.log();
   console.log(cyan('┌────────────────────────────────────────────────────────┐'));
-  console.log(cyan(`│   🌱 青袂后端项目脚手架 ${bold(PKG_NAME)} ${dim(`v${CURRENT_VERSION}`)}          │`));
+  console.log(cyan(`│   🌱 青袂后端项目脚手架 ${bold(PKG_NAME)} ${dim(`v${CURRENT_VERSION}`)}        │`));
   console.log(cyan('│   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │'));
   console.log(cyan('└────────────────────────────────────────────────────────┘'));
 
@@ -30,7 +30,7 @@ async function main() {
       yellow(`⚠️  发现新版本 ${PKG_NAME} v${updateInfo.latestVersion} (当前版本: v${CURRENT_VERSION})`)
     );
     console.log(
-      yellow(`👉  全局更新命令: npm i -g ${PKG_NAME} 或使用 npm create @qingmei@latest`)
+      yellow(`👉  全局更新命令: npm i -g ${PKG_NAME} 或使用 npm create @qingmeitks@latest`)
     );
     console.log(dim('──────────────────────────────────────────────────────────'));
   }

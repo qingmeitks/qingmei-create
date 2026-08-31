@@ -1,29 +1,15 @@
-import { Hono } from 'hono';
-import { serve } from '@hono/node-server';
+import { serve } from '@hono/node-server'
+import { Hono } from 'hono'
 
-const app = new Hono();
+const app = new Hono()
 
 app.get('/', (c) => {
-  return c.json({
-    message: 'Hello from Hono + TypeScript! 🌱',
-    timestamp: new Date().toISOString(),
-  });
-});
-
-app.get('/health', (c) => {
-  return c.json({
-    status: 'ok',
-    uptime: typeof process !== 'undefined' && process.uptime ? process.uptime() : 0,
-  });
-});
-
-const port = Number(process.env.PORT) || 3000;
-
-console.log(`🚀 Hono server running on: http://localhost:${port}`);
+  return c.text('Hello Hono!')
+})
 
 serve({
   fetch: app.fetch,
-  port,
-});
-
-export default app;
+  port: 3000
+}, (info) => {
+  console.log(`Server is running on http://localhost:${info.port}`)
+})

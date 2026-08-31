@@ -1,27 +1,27 @@
-# @qingmei/create 架构设计文档 (Design Document)
+# @qingmeitks/create 架构设计文档 (Design Document)
 
 > **版本**：v0.1.0  
 > **定位**：轻量、极速的聚合后端项目脚手架  
-> **包名**：`@qingmei/create`  
-> **推荐命令**：`npm create @qingmei` / `pnpm create @qingmei` / `bun create @qingmei`  
+> **包名**：`@qingmeitks/create`  
+> **推荐命令**：`npm create @qingmeitks` / `pnpm create @qingmeitks` / `bun create @qingmeitks`  
 > **二进制命令**：`create-qingmei`
 
 ---
 
 ## 1. 核心设计理念与技术规范
 
-本脚手架按照工业级标准构建，具备以下核心特性：
+本项目按照工业级标准构建，具备以下核心特性：
 
 1. **秒级创建 (Zero-Latency Scaffolding)**：
    - 采用 **内置模板模式 (Bundled Templates)**，无需在创建时联网从 Git 仓库拉取，耗时小于 0.05 秒，天然支持离线与内网隔离环境。
 2. **极简轻量 (Minimalist & Zero Bloat)**：
    - 核心仅依赖 `kolorist`（轻量着色）与 `prompts`（交互式终端），零冗余重度依赖，构建后单文件体积 < 100KB。
 3. **用户端更新机制与启动即时版本检测 (Instant Version Check On Startup)**：
-   - **非全局安装用户**（使用 `npm create @qingmei`）：npm 会在临时沙箱中自动拉取 npm 最新版本，模板更新完全无感；
+   - **非全局安装用户**（使用 `npm create @qingmeitks`）：npm 会在临时沙箱中自动拉取 npm 最新版本，模板更新完全无感；
    - **全局安装用户**（使用全局 `create-qingmei` 命令）：脚手架**在启动的第一时间（Banner 区域）直接检测并高亮提示新版本信息**，引导用户更新全局包。
 4. **统一命名空间与零命令冲突 (Brand Consistency & No Conflict)**：
-   - 归属于 `@qingmei` 官方组织命名空间，与团队已有的 `@qingmei/cli` 协同一致；
-   - 脚手架二进制命名为主命令 `create-qingmei`，与 `@qingmei/cli` 的 `qingmei` 二进制完全物理隔离，绝不产生命令冲突。
+   - 归属于 `@qingmeitks` 官方组织命名空间，与团队已有的 `@qingmeitks/cli` 协同一致；
+   - 脚手架二进制命名为主命令 `create-qingmei`，与 `@qingmeitks/cli` 的 `qingmei` 二进制完全物理隔离，绝不产生命令冲突。
 
 ---
 
@@ -33,26 +33,26 @@
 
 ```bash
 # npm (官方推荐，即用即走)
-npm create @qingmei
+npm create @qingmeitks
 
 # pnpm
-pnpm create @qingmei
+pnpm create @qingmeitks
 
 # yarn
-yarn create @qingmei
+yarn create @qingmeitks
 
 # bun
-bun create @qingmei
+bun create @qingmeitks
 
 # deno
-deno run -A npm:@qingmei/create
+deno run -A npm:@qingmeitks/create
 ```
 
 ### 2.2 二进制字段声明
 
 ```json
 {
-  "name": "@qingmei/create",
+  "name": "@qingmeitks/create",
   "bin": {
     "create-qingmei": "./dist/index.js"
   }
@@ -60,14 +60,14 @@ deno run -A npm:@qingmei/create
 ```
 
 - 当全局安装时，用户可使用 `create-qingmei` 直接调起脚手架。
-- 当使用 `npm create @qingmei` 时，npm 自动寻找并执行 bin `create-qingmei`。
+- 当使用 `npm create @qingmeitks` 时，npm 自动寻找并执行 bin `create-qingmei` 或 `@qingmeitks/create`。
 
 ### 2.3 npm 底层映射原理解析
 
 ```mermaid
 flowchart LR
-    A["用户执行: npm create @qingmei"] --> B["npm 自动映射为: npx @qingmei/create"]
-    B --> C["从 npm registry 获取最新 @qingmei/create 包"]
+    A["用户执行: npm create @qingmeitks"] --> B["npm 自动映射为: npx @qingmeitks/create"]
+    B --> C["从 npm registry 获取最新 @qingmeitks/create 包"]
     C --> D["在隔离沙箱中执行 bin: create-qingmei"]
     D --> E["启动即时版本检测、5 步交互问答与本地模板拷贝"]
 ```
@@ -82,11 +82,11 @@ flowchart LR
 
 ```text
 ┌────────────────────────────────────────────────────────┐
-│   🌱 青袂后端项目脚手架 @qingmei/create v0.1.0          │
+│   🌱 青袂后端项目脚手架 @qingmeitks/create v0.1.0        │
 │   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │
 └────────────────────────────────────────────────────────┘
-⚠️  发现新版本 @qingmei/create v0.2.0 (当前版本: v0.1.0)
-👉  全局更新命令: npm i -g @qingmei/create 或使用 npm create @qingmei@latest
+⚠️  发现新版本 @qingmeitks/create v0.2.0 (当前版本: v0.1.0)
+👉  全局更新命令: npm i -g @qingmeitks/create 或使用 npm create @qingmeitks@latest
 ──────────────────────────────────────────────────────────
 ```
 
@@ -185,7 +185,7 @@ templates/
 
 ```
 qingmei-create/
-├── package.json              # 脚手架包元数据 (包名 @qingmei/create, bin: create-qingmei)
+├── package.json              # 脚手架包元数据 (包名 @qingmeitks/create, bin: create-qingmei)
 ├── tsconfig.json             # TypeScript 构建配置
 ├── tsup.config.ts            # tsup 单文件打包配置 (保留 shebang)
 ├── README.md                 # 脚手架说明文档

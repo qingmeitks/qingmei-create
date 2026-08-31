@@ -1,0 +1,15 @@
+{
+  "name": "template-fastify-js",
+  "version": "0.1.0",
+  "description": "Fastify JavaScript Starter",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.0",
+    "fastify": "^5.12.1"
+  }
+}

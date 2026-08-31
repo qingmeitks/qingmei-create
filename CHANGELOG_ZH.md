@@ -31,8 +31,13 @@
   - `Fastify + JavaScript`：Fastify ESM 极速服务。
   - `Hono + TypeScript`：基于 `@hono/node-server`，适配 Node/Bun/Deno 跨运行时。
   - `Hono + JavaScript`：Hono ESM 跨运行时服务。
+- **官方同源模板自动化同步与蓝图工具流**：
+  - 新增 `npm run sync:blueprints` 自动探测并升级本地蓝图核心依赖版本。
+  - 新增 `npm run sync:templates` 自动执行 NestJS / Hono 官方 CLI 抓取与全量 9 套模板同步。
+  - 建立 `scripts/templates/` 蓝图文件资产库，彻底消除脚本内字符串硬编码。
+  - 全套模板严格 100% 对齐官方 CLI 最新规范（NestJS 12 原生 ESM/Vitest/Oxlint，Hono 4 TS 7.x，Fastify 5，Express 5，Koa 3）。
 - **包管理器与运行时适配**：
   - 全面支持 `pnpm`、`npm`、`yarn`、`bun`、`deno`。
   - 依据所选包管理器自动生成高亮开发与构建命令指引。
 - **命令与二进制隔离**：
-  - 二进制命令声明为 `create-qingmei`，与全局 `@qingmei/cli` 彻底隔离，零命令冲突。
+  - 二进制命令声明为 `create-qingmei`，与全局 `@qingmeitks/cli` 彻底隔离，零命令冲突。

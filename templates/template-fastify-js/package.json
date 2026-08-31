@@ -1,7 +1,7 @@
 {
   "name": "template-fastify-js",
   "version": "0.1.0",
-  "description": "Fastify JavaScript Starter (Official Standard)",
+  "description": "Fastify JavaScript Starter",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "node src/index.js"
   },
   "dependencies": {
-    "@fastify/cors": "^10.0.2",
-    "fastify": "^5.2.1"
+    "@fastify/cors": "^11.3.0",
+    "fastify": "^5.12.1"
   }
 }

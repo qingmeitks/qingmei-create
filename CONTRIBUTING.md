@@ -1,14 +1,14 @@
-# Contributing to @qingmei/create
+# Contributing to @qingmeitks/create
 
 **English** | [简体中文](./CONTRIBUTING_ZH.md)
 
-Thank you for your interest in **@qingmei/create**!
+Thank you for your interest in **@qingmeitks/create**!
 
 ---
 
 ## 📌 Project Maintenance Policy
 
-**@qingmei/create is maintained as a dedicated open-source project under the Qingmei organization. We currently do NOT accept external Pull Requests (PRs) without prior discussion.**
+**@qingmeitks/create is maintained as a dedicated open-source project under the Qingmei organization. We currently do NOT accept external Pull Requests (PRs) without prior discussion.**
 
 ### Why this policy?
 - **Minimalist & Zero-Bloat Philosophy**: To keep the scaffolding tool ultralight, fast (< 0.05s execution), and free from unnecessary dependencies.
@@ -45,8 +45,11 @@ pnpm run dev
 # Build the CLI
 pnpm run build
 
-# Test CLI execution
-node dist/index.js
+# Run automated scaffolding tests for all 9 templates
+pnpm test
+
+# Automated blueprint update and full template synchronization
+pnpm run sync:templates
 ```
 
 Thank you for your understanding and support! ❤️

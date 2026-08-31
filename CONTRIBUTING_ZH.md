@@ -1,14 +1,14 @@
-# @qingmei/create 贡献指南与维护政策
+# @qingmeitks/create 贡献指南与维护政策
 
 [English](./CONTRIBUTING.md) | **简体中文**
 
-感谢您对 **@qingmei/create** 的关注与支持！
+感谢您对 **@qingmeitks/create** 的关注与支持！
 
 ---
 
 ## 📌 项目维护政策声明
 
-**@qingmei/create 由青袂团队独立维护与演进。本项目当前暂不接收未经提前讨论的外部 Pull Request (PR)。**
+**@qingmeitks/create 由青袂团队独立维护与演进。本项目当前暂不接收未经提前讨论的外部 Pull Request (PR)。**
 
 ### 为什么采用此政策？
 - **极简与轻量理念**：严格控制代码体积与依赖包引入，确保脚手架秒级启动与极致精炼。
@@ -43,8 +43,11 @@ pnpm run dev
 # 生产编译
 pnpm run build
 
-# 运行本地 CLI 测试
-node dist/index.js
+# 运行全量 9 套模板自动化测试
+pnpm test
+
+# 自动探测升级与全量模板同步
+pnpm run sync:templates
 ```
 
 感谢您的理解与支持！❤️
