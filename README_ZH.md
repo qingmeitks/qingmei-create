@@ -102,32 +102,32 @@ Project Summary:
 
 ```bash
 # 安装开发依赖
-pnpm install
+npm install
 
 # 监听模式开发
-pnpm run dev
+npm run dev
 
 # 生产构建
-pnpm run build
+npm run build
 
 # 运行 9 套模板脚手架端到端自动化测试
-pnpm test
+npm test
 ```
 
 ### 官方模板自动化同步与维护
 
 ```bash
 # 1. 自动探测并升级本地蓝图依赖（Express/Koa/Fastify 等）
-pnpm run sync:blueprints
+npm run sync:blueprints
 
 # 2. 全量模板自动化同步（自动探测升级 + 官方 CLI 抓取 + 分发复制 + 全量单测验证）
-pnpm run sync:templates
+npm run sync:templates
 ```
 
 ### 全局调试软链接
 
 ```bash
-pnpm link --global
+npm link
 create-qingmei
 ```
 

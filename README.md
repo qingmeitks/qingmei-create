@@ -102,32 +102,32 @@ Each template includes a ready-to-use health check endpoint (`GET /health`) and 
 
 ```bash
 # Install dependencies
-pnpm install
+npm install
 
 # Watch mode
-pnpm run dev
+npm run dev
 
 # Production build
-pnpm run build
+npm run build
 
 # Run automated end-to-end scaffolding tests for all 9 templates
-pnpm test
+npm test
 ```
 
 ### Official Template Synchronization & Maintenance
 
 ```bash
 # 1. Automatically detect and update local blueprint dependencies (Express/Koa/Fastify, etc.)
-pnpm run sync:blueprints
+npm run sync:blueprints
 
 # 2. Synchronize all 9 templates (detect & update -> fetch official CLIs -> copy blueprints -> test verification)
-pnpm run sync:templates
+npm run sync:templates
 ```
 
 ### Global Link for Local Testing
 
 ```bash
-pnpm link --global
+npm link
 create-qingmei
 ```
 
