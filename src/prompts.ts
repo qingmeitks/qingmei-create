@@ -30,22 +30,20 @@ import {
 export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
   const defaultPm = pkgFromUserAgent(process.env.npm_config_user_agent) || 'pnpm';
 
-  let result: prompts.Answers<'framework' | 'projectName' | 'overwrite' | 'language' | 'packageManager' | 'confirm'>;
-
   const onCancel = () => {
-    console.log(`\n${red('✖')} ${dim('操作已取消')}\n`);
+    console.log(`\n${red('✖')} ${dim('Operation cancelled')}\n`);
     process.exit(0);
   };
 
   try {
     // ----------------------------------------------------
-    // 第一步：选择后端框架
+    // [1/5] Select a backend framework
     // ----------------------------------------------------
     const frameworkRes = await prompts(
       {
         type: 'select',
         name: 'framework',
-        message: '第一步：选择后端框架 (Select a framework)',
+        message: 'Select a framework',
         choices: FRAMEWORKS.map((fw) => ({
           title: `${fw.color(bold(fw.displayName.padEnd(10)))} ${dim(fw.description)}`,
           value: fw.name,
@@ -60,7 +58,7 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     )!;
 
     // ----------------------------------------------------
-    // 第二步：输入项目名称 & 目录检测
+    // [2/5] Project name & Directory detection
     // ----------------------------------------------------
     let targetDir = '';
     let projectName = '';
@@ -69,11 +67,11 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
       {
         type: 'text',
         name: 'projectName',
-        message: '第二步：项目名称 (Project name)',
+        message: 'Project name',
         initial: selectedFramework.defaultProjectName,
         validate: (val) => {
           const trimmed = val.trim();
-          return trimmed.length > 0 ? true : '项目名称不能为空';
+          return trimmed.length > 0 ? true : 'Project name cannot be empty';
         },
       },
       { onCancel }
@@ -83,16 +81,16 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     targetDir = formatTargetDir(projectName) || selectedFramework.defaultProjectName;
     const fullTargetDir = path.resolve(process.cwd(), targetDir);
 
-    // 检测目标目录是否非空
+    // Check if target directory is not empty
     if (!isEmptyDir(fullTargetDir)) {
       const overwriteRes = await prompts(
         {
           type: 'select',
           name: 'overwrite',
-          message: `${yellow('⚠')} 目标目录 ${cyan(targetDir)} 已存在且非空，请选择处理方式:`,
+          message: `${yellow('⚠')} Target directory ${cyan(targetDir)} is not empty. Please choose how to proceed:`,
           choices: [
-            { title: `${red('清空目录')}并继续创建`, value: 'clear' },
-            { title: '取消创建', value: 'cancel' },
+            { title: `${red('Empty directory')} and continue`, value: 'clear' },
+            { title: 'Cancel', value: 'cancel' },
           ],
           initial: 0,
         },
@@ -100,7 +98,7 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
       );
 
       if (overwriteRes.overwrite === 'cancel') {
-        console.log(`\n${red('✖')} ${dim('操作已取消')}\n`);
+        console.log(`\n${red('✖')} ${dim('Operation cancelled')}\n`);
         process.exit(0);
       } else if (overwriteRes.overwrite === 'clear') {
         emptyDir(fullTargetDir);
@@ -108,7 +106,7 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     }
 
     // ----------------------------------------------------
-    // 第三步：选择开发语言
+    // [3/5] Select language
     // ----------------------------------------------------
     const availableLangs = LANGUAGES.filter((lang) =>
       selectedFramework.supportedLanguages.includes(lang.name)
@@ -120,9 +118,9 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
         {
           type: 'select',
           name: 'language',
-          message: '第三步：选择开发语言 (Select language)',
+          message: 'Select language',
           choices: availableLangs.map((lang) => ({
-            title: `${lang.color(bold(lang.displayName.padEnd(12)))} ${lang.name === 'ts' ? dim('(推荐)') : ''}`,
+            title: `${lang.color(bold(lang.displayName.padEnd(12)))} ${lang.name === 'ts' ? dim('(Recommended)') : ''}`,
             value: lang.name,
           })),
           initial: 0,
@@ -135,7 +133,7 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     }
 
     // ----------------------------------------------------
-    // 第四步：选择包管理器 / 运行时
+    // [4/5] Select package manager / runtime
     // ----------------------------------------------------
     const pmInitialIndex = PACKAGE_MANAGERS.findIndex(
       (pm) => pm.name === defaultPm
@@ -145,9 +143,9 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
       {
         type: 'select',
         name: 'packageManager',
-        message: '第四步：选择包管理器 / 运行时 (Select package manager / runtime)',
+        message: 'Select package manager / runtime',
         choices: PACKAGE_MANAGERS.map((pm) => ({
-          title: `${pm.color(bold(pm.displayName.padEnd(8)))} ${pm.name === defaultPm ? dim('(当前环境检测推荐)') : ''}`,
+          title: `${pm.color(bold(pm.displayName.padEnd(8)))} ${pm.name === defaultPm ? dim('(Recommended from environment)') : ''}`,
           value: pm.name,
         })),
         initial: pmInitialIndex >= 0 ? pmInitialIndex : 0,
@@ -158,31 +156,32 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     const packageManager: PackageManagerType = pmRes.packageManager;
 
     // ----------------------------------------------------
-    // 第五步：确认创建清单
+    // [5/5] Confirm creation summary
     // ----------------------------------------------------
     const selectedLangObj = LANGUAGES.find((l) => l.name === language)!;
     const selectedPmObj = PACKAGE_MANAGERS.find((p) => p.name === packageManager)!;
 
-    console.log('\n' + cyan('┌───────────────────────── 创建清单 ─────────────────────────┐'));
-    console.log(`│  ${bold('• 目标框架:')}  ${selectedFramework.color(selectedFramework.displayName)}`);
-    console.log(`│  ${bold('• 项目名称:')}  ${green(projectName)}`);
-    console.log(`│  ${bold('• 开发语言:')}  ${selectedLangObj.color(selectedLangObj.displayName)}`);
-    console.log(`│  ${bold('• 包管理器:')}  ${selectedPmObj.color(selectedPmObj.displayName)}`);
-    console.log(`│  ${bold('• 目标路径:')}  ${dim(fullTargetDir)}`);
-    console.log(cyan('└───────────────────────────────────────────────────────────┘\n'));
+    console.log();
+    console.log(cyan(bold('Project Summary:')));
+    console.log(`  • Framework:        ${selectedFramework.color(selectedFramework.displayName)}`);
+    console.log(`  • Project Name:     ${green(projectName)}`);
+    console.log(`  • Language:         ${selectedLangObj.color(selectedLangObj.displayName)}`);
+    console.log(`  • Package Manager:  ${selectedPmObj.color(selectedPmObj.displayName)}`);
+    console.log(`  • Target Path:      ${dim(fullTargetDir)}`);
+    console.log();
 
     const confirmRes = await prompts(
       {
         type: 'confirm',
         name: 'confirm',
-        message: '第五步：确认创建项目? (Ready to scaffold project?)',
+        message: 'Ready to scaffold project?',
         initial: true,
       },
       { onCancel }
     );
 
     if (!confirmRes.confirm) {
-      console.log(`\n${red('✖')} ${dim('操作已取消')}\n`);
+      console.log(`\n${red('✖')} ${dim('Operation cancelled')}\n`);
       process.exit(0);
     }
 
@@ -195,7 +194,7 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
       confirm: true,
     };
   } catch (error) {
-    console.log(`\n${red('✖')} ${dim('操作已中断')}\n`);
+    console.log(`\n${red('✖')} ${dim('Operation interrupted')}\n`);
     return null;
   }
 }

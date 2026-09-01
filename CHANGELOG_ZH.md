@@ -8,36 +8,41 @@
 
 ---
 
-## [0.1.0] - 2026-08-30
+## [0.1.0] - 2026-09-01
 
 ### ✨ 首次发布 (Initial Release)
 
 - **核心脚手架功能**：
-  - 实现纯 5 步交互式问答流程：选择框架 -> 输入项目名称 -> 选择语言 -> 选择包管理器/运行时 -> 确认创建。
-  - 采用内置模板模式（Bundled Templates），实现秒级（< 0.05s）本地文件生成与环境隔离。
+  - 采用现代极简单行标头（`@qingmeitks/create v0.1.0`）与全英文交互问答流程。
+  - 实现纯 5 步交互式流程：选择框架 -> 输入项目名称 -> 选择语言 -> 选择包管理器/运行时 -> 确认创建。
+  - 优雅无边框 Project Summary 缩进列表展现，视觉精炼无噪音。
+  - 采用内置模板模式（Bundled Templates），秒级（< 0.05s）本地文件生成，零网络延迟与离线可用。
   - 支持目标目录冲突检测与非空清空二次确认。
   - 自动将 `_gitignore` 转换为 `.gitignore`，避免 npm 发包过滤机制影响。
   - 动态重写生成的 `package.json` 中的 `name` 字段与版本号。
+- **安全自适应 Git 初始化**：
+  - 项目创建后自动执行 `git init`，并初始化 `main` 主分支。
+  - 具备智能嵌套环境探测，若已处于上层 Git 工作区内则自动跳过，杜绝子目录 Submodule 污染。
 - **启动即时版本检测**：
   - 启动阶段自动异步检测 npm 官方源最新版本（1.2s 超时熔断保护，内网与离线环境静默跳过）。
   - 若检测到旧版本，在问答开始前置顶提示全局更新命令。
-- **开箱即用模板库**：
-  - `NestJS + TypeScript`：包含 Module、Controller、Service 与 Health Check。
-  - `Express + TypeScript`：预置 `tsx` 实时热更与 TS 类型定义。
-  - `Express + JavaScript`：基于 Native ESM 与 Node.js 内置 `--watch`。
-  - `Koa + TypeScript`：集成 `@koa/router` 与洋葱模型统一错误处理中间件。
-  - `Koa + JavaScript`：Koa ESM 极简服务。
-  - `Fastify + TypeScript`：高性能 Fastify + `@fastify/cors` + `tsx`。
-  - `Fastify + JavaScript`：Fastify ESM 极速服务。
-  - `Hono + TypeScript`：基于 `@hono/node-server`，适配 Node/Bun/Deno 跨运行时。
-  - `Hono + JavaScript`：Hono ESM 跨运行时服务。
+- **开箱即用 9 套后端工程模板**：
+  - `NestJS + TypeScript`：100% 严格对齐官方 `@nestjs/cli` 原装输出（NestJS 12 原生 ESM、Vitest 测试套件、Oxlint 代码规范、TS 6.x）。
+  - `Hono + TypeScript`：100% 严格对齐官方 `create-hono` 原装输出（NodeNext 跨运行时架构、TS 7.x）。
+  - `Hono + JavaScript`：原生 ESM 跨运行时服务。
+  - `Fastify + TypeScript`：Fastify 5 高性能架构、`@fastify/cors`、`tsx` 热重载与 `tsup` 生产编译。
+  - `Fastify + JavaScript`：Fastify 5 原生 ESM 极速服务。
+  - `Express + TypeScript`：Express 5 生产标准版，预置 `tsx` 实时热更与 TypeScript 类型定义。
+  - `Express + JavaScript`：Express 5 基于 Native ESM 与 Node.js 内置 `--watch`。
+  - `Koa + TypeScript`：Koa 3 集成 `@koa/router` 与洋葱模型统一错误处理中间件。
+  - `Koa + JavaScript`：Koa 3 原生 ESM 极简服务。
 - **官方同源模板自动化同步与蓝图工具流**：
   - 新增 `npm run sync:blueprints` 自动探测并升级本地蓝图核心依赖版本。
   - 新增 `npm run sync:templates` 自动执行 NestJS / Hono 官方 CLI 抓取与全量 9 套模板同步。
   - 建立 `scripts/templates/` 蓝图文件资产库，彻底消除脚本内字符串硬编码。
-  - 全套模板严格 100% 对齐官方 CLI 最新规范（NestJS 12 原生 ESM/Vitest/Oxlint，Hono 4 TS 7.x，Fastify 5，Express 5，Koa 3）。
 - **包管理器与运行时适配**：
   - 全面支持 `pnpm`、`npm`、`yarn`、`bun`、`deno`。
   - 依据所选包管理器自动生成高亮开发与构建命令指引。
 - **命令与二进制隔离**：
-  - 二进制命令声明为 `create-qingmei`，与全局 `@qingmeitks/cli` 彻底隔离，零命令冲突。
+  - 包名正式确立为 `@qingmeitks/create`。
+  - 二进制命令声明为 `create-qingmei`，与全局 `@qingmeitks/cli` 彻底物理隔离，零命令冲突。

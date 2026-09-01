@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import type { PackageManagerType } from './types.js';
 
 export function formatTargetDir(targetDir: string | undefined): string | undefined {
@@ -68,4 +69,40 @@ export function pkgFromUserAgent(
     return pkgName as PackageManagerType;
   }
   return undefined;
+}
+
+/**
+ * Safely initializes a git repository if the target directory is not
+ * already inside an existing git work tree.
+ * Returns true if git was initialized, false otherwise.
+ */
+export function tryGitInit(targetDir: string): boolean {
+  try {
+    // 1. Check if already inside an existing git work tree
+    execSync('git rev-parse --is-inside-work-tree', {
+      cwd: targetDir,
+      stdio: 'ignore',
+    });
+    return false; // Already inside a git repository, skip to avoid nested repos
+  } catch {
+    // Not inside a git repository, proceed to initialize
+    try {
+      execSync('git init -b main', {
+        cwd: targetDir,
+        stdio: 'ignore',
+      });
+      return true;
+    } catch {
+      try {
+        // Fallback for older git versions that don't support -b flag
+        execSync('git init', {
+          cwd: targetDir,
+          stdio: 'ignore',
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  }
 }

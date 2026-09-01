@@ -70,15 +70,14 @@ deno run -A npm:@qingmeitks/create
     bun
     deno
 
-[5/5] 确认创建 (Confirm Creation)
-  ┌───────────────────────── 创建清单 ─────────────────────────┐
-  │  • 目标框架:  NestJS                                      │
-  │  • 项目名称:  nestjs-project                              │
-  │  • 开发语言:  TypeScript                                  │
-  │  • 包管理器:  pnpm                                        │
-  │  • 生成路径:  /path/to/nestjs-project                     │
-  └───────────────────────────────────────────────────────────┘
-  ? 确认创建项目? (Y/n)
+Project Summary:
+  • 目标框架:      NestJS
+  • 项目名称:      nestjs-project
+  • 开发语言:      TypeScript
+  • 包管理器:      pnpm
+  • 目标路径:      /path/to/nestjs-project
+
+? Ready to scaffold project? (Y/n)
 ```
 
 ---

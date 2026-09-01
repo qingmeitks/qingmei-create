@@ -11,32 +11,30 @@ import {
 import { checkUpdate } from './checkUpdate.js';
 import { PACKAGE_MANAGERS } from './config.js';
 import { promptProjectSetup } from './prompts.js';
-import { copyDir } from './utils.js';
+import { copyDir, tryGitInit } from './utils.js';
 
 const PKG_NAME = '@qingmeitks/create';
 const CURRENT_VERSION = '0.1.0';
 
 async function main() {
   console.log();
-  console.log(cyan('┌────────────────────────────────────────────────────────┐'));
-  console.log(cyan(`│   🌱 青袂后端项目脚手架 ${bold(PKG_NAME)} ${dim(`v${CURRENT_VERSION}`)}        │`));
-  console.log(cyan('│   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │'));
-  console.log(cyan('└────────────────────────────────────────────────────────┘'));
+  console.log(`${cyan(bold(PKG_NAME))} ${dim(`v${CURRENT_VERSION}`)}`);
+  console.log();
 
-  // 启动即时版本检测
+  // Instant version check on startup
   const updateInfo = await checkUpdate(PKG_NAME, CURRENT_VERSION, 1200);
   if (updateInfo.hasUpdate && updateInfo.latestVersion) {
     console.log(
-      yellow(`⚠️  发现新版本 ${PKG_NAME} v${updateInfo.latestVersion} (当前版本: v${CURRENT_VERSION})`)
+      yellow(`⚠️  A newer version of ${PKG_NAME} is available: v${updateInfo.latestVersion} (current: v${CURRENT_VERSION})`)
     );
     console.log(
-      yellow(`👉  全局更新命令: npm i -g ${PKG_NAME} 或使用 npm create @qingmeitks@latest`)
+      yellow(`👉  Run 'npm i -g ${PKG_NAME}' or 'npm create @qingmeitks@latest' to update`)
     );
     console.log(dim('──────────────────────────────────────────────────────────'));
   }
   console.log();
 
-  // 5 步交互问答
+  // 5-step interactive setup
   const answers = await promptProjectSetup();
   if (!answers) {
     return;
@@ -45,25 +43,25 @@ async function main() {
   const { framework, projectName, targetDir, language, packageManager } = answers;
   const fullTargetDir = path.resolve(process.cwd(), targetDir);
 
-  // 定位模板目录
+  // Locate template directory
   const templateName = `template-${framework}-${language}`;
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   let templateDir = path.resolve(__dirname, '../templates', templateName);
 
   if (!fs.existsSync(templateDir)) {
-    // 兼容开发调试路径
+    // Fallback for dev / ts-node runtime
     templateDir = path.resolve(__dirname, 'templates', templateName);
   }
 
   if (!fs.existsSync(templateDir)) {
-    console.error(`\n❌ 未找到模板: ${templateName}\n`);
+    console.error(`\n❌ Template not found: ${templateName}\n`);
     process.exit(1);
   }
 
-  // 拷贝模板文件
+  // Copy template files
   copyDir(templateDir, fullTargetDir);
 
-  // 动态更新 package.json
+  // Dynamically rewrite package.json
   const targetPkgPath = path.resolve(fullTargetDir, 'package.json');
   if (fs.existsSync(targetPkgPath)) {
     try {
@@ -80,7 +78,10 @@ async function main() {
     }
   }
 
-  // 启动命令指引
+  // Initialize git repository if not already in a git work tree
+  const gitInitialized = tryGitInit(fullTargetDir);
+
+  // Startup guidance instructions
   const pmConfig = PACKAGE_MANAGERS.find((p) => p.name === packageManager)!;
   const isNest = framework === 'nestjs';
   const installCmd = pmConfig.commands.install;
@@ -88,8 +89,11 @@ async function main() {
 
   const relativeDir = path.relative(process.cwd(), fullTargetDir);
 
-  console.log(`\n${green('✔')} ${bold('项目创建成功！')}\n`);
-  console.log('接下来请执行以下命令启动项目：\n');
+  console.log(`\n${green('✔')} ${bold('Project created successfully!')}`);
+  if (gitInitialized) {
+    console.log(`${green('✔')} ${bold('Initialized a git repository.')}`);
+  }
+  console.log('\nNext steps:\n');
 
   if (relativeDir !== '') {
     console.log(`  ${cyan(`cd ${targetDir}`)}`);
@@ -97,7 +101,7 @@ async function main() {
   console.log(`  ${cyan(installCmd)}`);
   console.log(`  ${cyan(devCmd)}`);
 
-  console.log(`\n${dim('祝编码愉快！🚀')}\n`);
+  console.log(`\n${dim('Happy coding! 🚀')}\n`);
 }
 
 main().catch((err) => {

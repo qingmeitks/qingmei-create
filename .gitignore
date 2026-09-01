@@ -44,3 +44,7 @@ Thumbs.db
 
 # Temporary / Scratch
 scratch/
+
+# Local pnpm files
+pnpm-workspace.yaml
+pnpm-lock.yaml

@@ -70,15 +70,14 @@ deno run -A npm:@qingmeitks/create
     bun
     deno
 
-[5/5] Confirm creation
-  ┌─────────────────────── Project Summary ───────────────────────┐
-  │  • Framework:        NestJS                                  │
-  │  • Project Name:     nestjs-project                          │
-  │  • Language:         TypeScript                              │
-  │  • Package Manager:  pnpm                                    │
-  │  • Target Path:      /path/to/nestjs-project                 │
-  └───────────────────────────────────────────────────────────────┘
-  ? Ready to scaffold project? (Y/n)
+Project Summary:
+  • Framework:        NestJS
+  • Project Name:     nestjs-project
+  • Language:         TypeScript
+  • Package Manager:  pnpm
+  • Target Path:      /path/to/nestjs-project
+
+? Ready to scaffold project? (Y/n)
 ```
 
 ---
