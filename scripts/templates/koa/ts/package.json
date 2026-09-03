@@ -18,9 +18,9 @@
   "devDependencies": {
     "@types/koa": "^3.0.3",
     "@types/koa__cors": "^5.0.1",
-    "@types/koa__router": "^12.0.5",
+    "@types/koa__router": "^15.0.0",
     "@types/koa-bodyparser": "^4.3.13",
-    "@types/node": "^26.4.0",
+    "@types/node": "^26.4.1",
     "tsup": "^8.5.1",
     "tsx": "^4.23.13",
     "typescript": "^6.0.3"
