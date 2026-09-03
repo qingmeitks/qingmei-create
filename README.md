@@ -13,7 +13,7 @@
 - 📦 **Aggregated Backend Frameworks**: Built-in starters for NestJS, Express, Koa, Fastify, and Hono.
 - 🔷 **Dual Language Support**: Full support for TypeScript and JavaScript (ESM).
 - 🛠️ **Multi-Runtime & Package Managers**: Seamless compatibility with `pnpm`, `npm`, `yarn`, `bun`, and `deno`.
-- 🔄 **Instant Startup Version Check**: Automatically checks npm registry for newer versions and alerts before prompting.
+- 🔄 **Smart Update Notifier**: Uses a local cache + detached background worker (same pattern as pnpm/Vite) — zero startup delay, always visible at the top of the output.
 - 🛡️ **Binary Isolation**: Registered binary as `create-qingmei`, preventing conflicts with global `@qingmeitks/cli`.
 
 ---

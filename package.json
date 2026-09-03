@@ -1,6 +1,6 @@
 {
   "name": "@qingmeitks/create",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lightweight aggregation scaffolding CLI for creating backend projects (NestJS, Express, Koa, Fastify, Hono)",
   "type": "module",
   "bin": {
