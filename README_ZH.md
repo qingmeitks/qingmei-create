@@ -13,7 +13,7 @@
 - 📦 **主流后端框架聚合**：内置 NestJS、Express、Koa、Fastify、Hono。
 - 🔷 **双语言支持**：全面支持 TypeScript 与 JavaScript (ESM)。
 - 🛠️ **多运行时与包管理器**：无缝适配 `pnpm`、`npm`、`yarn`、`bun`、`deno`。
-- 🔄 **启动即时版本检测**：启动时自动检测最新版本，落后时友好提示升级命令。
+- 🔄 **智能更新提示**：本地缓存 + 后台 worker 模式，零启动延迟，始终置顶显示。
 - 🛡️ **命令安全隔离**：二进制注册为 `create-qingmei`，与全局 `@qingmeitks/cli` 零冲突。
 
 ---
@@ -84,13 +84,13 @@ Project Summary:
 
 ## 📦 内置模板清单
 
-| 框架 | TypeScript 模板 | JavaScript (ESM) 模板 | 特性说明 |
-| :--- | :--- | :--- | :--- |
-| **NestJS** | `templates/template-nestjs-ts` | - | 官方 `@nestjs/cli` 1:1 对齐（原生 ESM + Vitest + Oxlint + TS 6.x） |
-| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | 官方 `create-hono` 1:1 对齐（NodeNext + TS 7.x + 跨运行时） |
-| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 生产版，集成 `tsx` 实时热更 / 原生 Node `--watch` |
-| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Koa 3 经典洋葱圈模型，集成 `@koa/router` 与统一错误中间件 |
-| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 高性能架构、`@fastify/cors` 与原生日志预置 |
+| 框架        | TypeScript 模板                 | JavaScript (ESM) 模板           | 特性说明                                                           |
+| :---------- | :------------------------------ | :------------------------------ | :----------------------------------------------------------------- |
+| **NestJS**  | `templates/template-nestjs-ts`  | -                               | 官方 `@nestjs/cli` 1:1 对齐（原生 ESM + Vitest + Oxlint + TS 6.x） |
+| **Hono**    | `templates/template-hono-ts`    | `templates/template-hono-js`    | 官方 `create-hono` 1:1 对齐（NodeNext + TS 7.x + 跨运行时）        |
+| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 生产版，集成 `tsx` 实时热更 / 原生 Node `--watch`        |
+| **Koa**     | `templates/template-koa-ts`     | `templates/template-koa-js`     | Koa 3 经典洋葱圈模型，集成 `@koa/router` 与统一错误中间件          |
+| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 高性能架构、`@fastify/cors` 与原生日志预置               |
 
 每个模板均预置了标准的健康检查端点（`GET /health`）以及经过优化的开发与构建脚本。
 

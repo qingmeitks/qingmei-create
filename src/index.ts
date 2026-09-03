@@ -8,33 +8,55 @@ import {
   green,
   yellow,
 } from 'kolorist';
-import { checkUpdate } from './checkUpdate.js';
+import { readUpdateCache, spawnUpdateWorker } from './checkUpdate.js';
 import { PACKAGE_MANAGERS } from './config.js';
 import { promptProjectSetup } from './prompts.js';
 import { copyDir, tryGitInit } from './utils.js';
 
 const PKG_NAME = '@qingmeitks/create';
-const CURRENT_VERSION = '0.1.0';
+const CURRENT_VERSION = '0.1.1';
+
+/** Render a pnpm/vite-style bordered update notification box. */
+function printUpdateBox(latestVersion: string, currentVersion: string): void {
+  const line1 = `  Update available! ${dim(currentVersion)} → ${green(bold(latestVersion))}  `;
+  const line2 = `  Run: ${cyan(`npm i -g ${PKG_NAME}`)}  `;
+  const width = Math.max(line1.replace(/\x1b\[[0-9;]*m/g, '').length, line2.replace(/\x1b\[[0-9;]*m/g, '').length);
+  const pad = (s: string) => {
+    const visible = s.replace(/\x1b\[[0-9;]*m/g, '').length;
+    return s + ' '.repeat(width - visible);
+  };
+
+  const top    = `╭${'─'.repeat(width)}╮`;
+  const bottom = `╰${'─'.repeat(width)}╯`;
+
+
+
+  console.log();
+  console.log(yellow(top));
+  console.log(yellow('│') + pad(line1) + yellow('│'));
+  console.log(yellow('│') + pad(line2) + yellow('│'));
+  console.log(yellow(bottom));
+  console.log();
+}
 
 async function main() {
   console.log();
   console.log(`${cyan(bold(PKG_NAME))} ${dim(`v${CURRENT_VERSION}`)}`);
-  console.log();
 
-  // Instant version check on startup
-  const updateInfo = await checkUpdate(PKG_NAME, CURRENT_VERSION, 1200);
+  // ── Step 1: Instant cache read (no network, no blocking) ──────────────────
+  // Show the notification right at the top, before any prompts.
+  // Even if the user presses Ctrl+C immediately, they will still see it.
+  const updateInfo = readUpdateCache(PKG_NAME, CURRENT_VERSION);
   if (updateInfo.hasUpdate && updateInfo.latestVersion) {
-    console.log(
-      yellow(`⚠️  A newer version of ${PKG_NAME} is available: v${updateInfo.latestVersion} (current: v${CURRENT_VERSION})`)
-    );
-    console.log(
-      yellow(`👉  Run 'npm i -g ${PKG_NAME}' or 'npm create @qingmeitks@latest' to update`)
-    );
-    console.log(dim('──────────────────────────────────────────────────────────'));
+    printUpdateBox(updateInfo.latestVersion, CURRENT_VERSION);
+  } else {
+    console.log();
   }
-  console.log();
 
-  // 5-step interactive setup
+  // ── Step 2: Spawn background worker to refresh cache for next run ─────────
+  spawnUpdateWorker(PKG_NAME);
+
+  // ── Step 3: Interactive project setup ─────────────────────────────────────
   const answers = await promptProjectSetup();
   if (!answers) {
     return;
