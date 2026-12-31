@@ -209,9 +209,8 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
       language,
       packageManager,
       shouldEmptyDir,
-      confirm: true,
     };
-  } catch (error) {
+  } catch {
     console.log(`\n${red('✖')} ${dim('Operation interrupted')}\n`);
     return null;
   }

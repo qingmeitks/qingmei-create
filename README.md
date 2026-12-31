@@ -41,34 +41,30 @@ bun create @qingmeitks
 ## 📋 Interactive Workflow (5 Steps)
 
 ```text
-┌────────────────────────────────────────────────────────┐
-│   🌱 Qingmei Backend Scaffolding @qingmeitks/create v0.1.0 │
-│   Lightweight & Ultrafast Backend Project Generator    │
-└────────────────────────────────────────────────────────┘
+@qingmeitks/create v0.1.1
 
-[1/5] Select a backend framework
-  ❯ NestJS   (Enterprise-grade progressive Node.js framework)
-    Express  (Minimalist, flexible, classic Web framework)
-    Koa      (Next-generation onion-middleware framework)
-    Fastify  (High-performance, low-overhead Web framework)
-    Hono     (Ultrafast, multi-runtime support for Node/Bun/Deno)
+? Select a framework › - Use arrow-keys. Return to submit.
+❯   NestJS     Enterprise-grade progressive Node.js framework (TypeScript-first)
+    Express    Minimalist, flexible, classic web framework
+    Koa        Next-generation onion-middleware framework
+    Fastify    High-performance, low-overhead modern web framework
+    Hono       Ultrafast, multi-runtime support (Node.js / Bun / Deno)
 
-[2/5] Project name
-  ? Enter project name: (default: nestjs-project)
+? Project name › nestjs-project
 
-[3/5] Select language
-  ❯ TypeScript (Recommended)
+? Select language › (skipped automatically for NestJS)
+❯   TypeScript   (Recommended)
     JavaScript
 
-[4/5] Select package manager / runtime
-  ❯ pnpm
+? Select package manager / runtime ›
+❯   pnpm     (Recommended from environment)
     npm
     yarn
     bun
 
 Project Summary:
   • Framework:        NestJS
-  • Project Name:     nestjs-project
+  • Package Name:     nestjs-project
   • Language:         TypeScript
   • Package Manager:  pnpm
   • Target Path:      /path/to/nestjs-project
@@ -88,7 +84,7 @@ Project Summary:
 | **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Koa 3 onion model with `@koa/router` & error handling middleware |
 | **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 high performance architecture with `@fastify/cors` & logger |
 
-Each template includes a ready-to-use health check endpoint (`GET /health`) and optimized scripts.
+Express, Koa, Fastify, and Hono (JS) templates include a ready-to-use health check endpoint (`GET /health`), while NestJS and Hono (TS) stay 1:1 aligned with their official CLIs.
 
 ---
 

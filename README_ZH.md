@@ -41,37 +41,33 @@ bun create @qingmeitks
 ## 📋 交互流程 (5 步指引)
 
 ```text
-┌────────────────────────────────────────────────────────┐
-│   🌱 青袂后端项目脚手架 @qingmeitks/create v0.1.0        │
-│   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │
-└────────────────────────────────────────────────────────┘
+@qingmeitks/create v0.1.1
 
-[1/5] 选择后端框架 (Select a framework)
-  ❯ NestJS   (企业级渐进式 Node.js 架构)
-    Express  (极简、灵活的经典框架)
-    Koa      (基于 async/await 的洋葱圈模型框架)
-    Fastify  (高性能、低开销的现代化 Web 框架)
-    Hono     (超快、跨运行时支持 Node/Bun/Deno)
+? Select a framework › - Use arrow-keys. Return to submit.
+❯   NestJS     Enterprise-grade progressive Node.js framework (TypeScript-first)
+    Express    Minimalist, flexible, classic web framework
+    Koa        Next-generation onion-middleware framework
+    Fastify    High-performance, low-overhead modern web framework
+    Hono       Ultrafast, multi-runtime support (Node.js / Bun / Deno)
 
-[2/5] 项目名称 (Project name)
-  ? 请输入项目名称: (默认: nestjs-project)
+? Project name › nestjs-project
 
-[3/5] 选择开发语言 (Select language)
-  ❯ TypeScript (推荐)
+? Select language › (NestJS 仅支持 TypeScript，会自动跳过)
+❯   TypeScript   (Recommended)
     JavaScript
 
-[4/5] 选择包管理器 / 运行时 (Select package manager / runtime)
-  ❯ pnpm
+? Select package manager / runtime ›
+❯   pnpm     (Recommended from environment)
     npm
     yarn
     bun
 
 Project Summary:
-  • 目标框架:      NestJS
-  • 项目名称:      nestjs-project
-  • 开发语言:      TypeScript
-  • 包管理器:      pnpm
-  • 目标路径:      /path/to/nestjs-project
+  • Framework:        NestJS
+  • Package Name:     nestjs-project
+  • Language:         TypeScript
+  • Package Manager:  pnpm
+  • Target Path:      /path/to/nestjs-project
 
 ? Ready to scaffold project? (Y/n)
 ```
@@ -88,7 +84,7 @@ Project Summary:
 | **Koa**     | `templates/template-koa-ts`     | `templates/template-koa-js`     | Koa 3 经典洋葱圈模型，集成 `@koa/router` 与统一错误中间件          |
 | **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 高性能架构、`@fastify/cors` 与原生日志预置               |
 
-每个模板均预置了标准的健康检查端点（`GET /health`）以及经过优化的开发与构建脚本。
+Express、Koa、Fastify 与 Hono (JS) 模板预置了标准的健康检查端点（`GET /health`），NestJS 与 Hono (TS) 模板则与官方 CLI 保持 1:1 对齐。
 
 ---
 

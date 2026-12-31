@@ -26,8 +26,6 @@ export interface PackageManagerOption {
   commands: {
     install: string;
     dev: (isNest?: boolean) => string;
-    build: string;
-    start: string;
   };
 }
 
@@ -38,5 +36,4 @@ export interface ProjectAnswers {
   language: LanguageType;
   packageManager: PackageManagerType;
   shouldEmptyDir: boolean;
-  confirm: boolean;
 }

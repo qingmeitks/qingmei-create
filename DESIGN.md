@@ -1,6 +1,6 @@
 # @qingmeitks/create 架构设计文档 (Design Document)
 
-> **版本**：v0.1.0  
+> **版本**：v0.1.1  
 > **定位**：轻量、极速的聚合后端项目脚手架  
 > **包名**：`@qingmeitks/create`  
 > **推荐命令**：`npm create @qingmeitks` / `pnpm create @qingmeitks` / `bun create @qingmeitks`  
@@ -16,9 +16,9 @@
    - 采用 **内置模板模式 (Bundled Templates)**，无需在创建时联网从 Git 仓库拉取，耗时小于 0.05 秒，天然支持离线与内网隔离环境。
 2. **极简轻量 (Minimalist & Zero Bloat)**：
    - 核心仅依赖 `kolorist`（轻量着色）与 `prompts`（交互式终端），零冗余重度依赖，构建后单文件体积 < 100KB。
-3. **用户端更新机制与启动即时版本检测 (Instant Version Check On Startup)**：
+3. **用户端更新机制与缓存 + 后台 Worker 检测 (Non-blocking Update Notifier)**：
    - **非全局安装用户**（使用 `npm create @qingmeitks`）：npm 会在临时沙箱中自动拉取 npm 最新版本，模板更新完全无感；
-   - **全局安装用户**（使用全局 `create-qingmei` 命令）：脚手架**在启动的第一时间（Banner 区域）直接检测并高亮提示新版本信息**，引导用户更新全局包。
+   - **全局安装用户**（使用全局 `create-qingmei` 命令）：启动时同步读取本地缓存（24 小时 TTL，零网络阻塞），若存在新版本则在顶部以圆角卡片提示；随后仅在距上次检查超过 6 小时冷却期时异步拉起独立后台 Worker（`update-worker.ts`）静默刷新缓存，并支持通过 `CI` 或 `NO_UPDATE_NOTIFIER` 环境变量关闭。
 4. **统一命名空间与零命令冲突 (Brand Consistency & No Conflict)**：
    - 归属于 `@qingmeitks` 官方组织命名空间，与团队已有的 `@qingmeitks/cli` 协同一致；
    - 脚手架二进制命名为主命令 `create-qingmei`，与 `@qingmeitks/cli` 的 `qingmei` 二进制完全物理隔离，绝不产生命令冲突。
@@ -73,18 +73,17 @@ flowchart LR
 
 ## 3. 终端启动界面与 5 步交互式流程设计规范
 
-### 3.1 启动 Banner 与新版本即时提示效果
+### 3.1 启动标题与新版本提示效果
 
-脚手架在启动时，会率先展示欢迎标头；若检测到本地版本落后于 npm registry 最新版，**直接在问答开始前置顶显示醒目提示**：
+脚手架启动时输出简洁单行标题；若本地缓存中存在新版本（且未设置 `CI` / `NO_UPDATE_NOTIFIER`），**直接在问答开始前置顶显示圆角提示框**：
 
 ```text
-┌────────────────────────────────────────────────────────┐
-│   🌱 青袂后端项目脚手架 @qingmeitks/create v0.1.0        │
-│   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │
-└────────────────────────────────────────────────────────┘
-⚠️  发现新版本 @qingmeitks/create v0.2.0 (当前版本: v0.1.0)
-👉  全局更新命令: npm i -g @qingmeitks/create 或使用 npm create @qingmeitks@latest
-──────────────────────────────────────────────────────────
+@qingmeitks/create v0.1.1
+
+╭──────────────────────────────────╮
+│  Update available! 0.1.1 → 0.2.0 │
+│  Run: npm i -g @qingmeitks/create│
+╰──────────────────────────────────╯
 ```
 
 ---
@@ -93,17 +92,17 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Start([启动脚手架]) --> CheckVer[启动检测版本 & 打印 Banner 提示]
+    Start([启动脚手架]) --> CheckVer[读取更新缓存 & 必要时拉起后台 Worker]
     CheckVer --> Step1[第一步: 选择后端框架]
     Step1 --> Step2[第二步: 输入项目名称]
-    Step2 --> CheckDir{检测目标目录是否非空?}
-    CheckDir -- 是 --> ConfirmOverwrite[提示: 清空目录继续 / 取消操作]
-    ConfirmOverwrite -- 清空继续 --> Step3[第三步: 选择开发语言]
-    ConfirmOverwrite -- 取消 --> Abort([退出流程])
+    Step2 --> CheckDir{目标目录是否非空?}
+    CheckDir -- 是 --> ConfirmOverwrite[默认 Cancel / 清空目录 / 忽略现有文件]
+    ConfirmOverwrite -- Cancel --> Abort([退出流程])
+    ConfirmOverwrite -- 清空或忽略 --> Step3[第三步: 选择开发语言]
     CheckDir -- 否 --> Step3
     Step3 --> Step4[第四步: 选择包管理器/运行时]
     Step4 --> Step5[第五步: 确认创建清单]
-    Step5 -- 确认 Y --> Exec[拷贝模板 & 动态修改 package.json]
+    Step5 -- 确认 Y --> Exec[校验模板 -> 按需清空 -> 拷贝模板 & 改写 package.json]
     Step5 -- 取消 n --> Abort
     Exec --> Done([输出启动引导命令])
 ```
@@ -119,13 +118,15 @@ flowchart TD
 #### [2/5] 项目名称 (Project Name)
 - **动态默认值**：依据第一步所选框架，自动提供默认值（例如选 NestJS 则默认为 `nestjs-project`，选 Express 则默认为 `express-project`）。
 - **校验逻辑**：
-  - 支持相对路径与绝对路径；
-  - 自动将大写字母与空格转化为符合 npm 规范的 package name（如 `My Project` -> `my-project`）；
-  - 若目标目录已存在且包含文件，弹出二次确认：`目标目录非空，是否清空后继续？`。
+  - 支持相对路径、绝对路径、`.`（当前目录）及 scoped 包名（如 `@org/api`）；
+  - 通过 `resolvePackageName` 自动推导并清洗符合 npm 规范的 package name（`.` 或多级路径取目录名，非法字符替换为 `-`，兜底使用框架默认名）；
+  - 若目标路径已存在且为普通文件，校验直接拒绝并提示错误；
+  - 若目标目录非空，提供 `Cancel`（默认安全项）、`Empty directory and continue`、`Ignore files and continue` 三个选项；选择清空仅记录 `shouldEmptyDir` 标志，**延迟至第 5 步最终确认且模板校验通过后再实际执行**。
 
 #### [3/5] 开发语言 (Select Language)
 - **TypeScript**（推荐，预配置 tsconfig 与热更新）
 - **JavaScript**（原生 ESM 模式）
+- 单语言框架（如仅支持 TypeScript 的 NestJS）会自动跳过此步骤。
 
 #### [4/5] 包管理器 / 运行时 (Select Package Manager / Runtime)
 - **pnpm**
@@ -134,16 +135,16 @@ flowchart TD
 - **bun**
 
 #### [5/5] 确认创建 (Confirm Creation)
-在终端以结构化卡片展示用户的全部选择：
+在终端展示用户的全部选择（若选择了清空非空目录，会额外打印红色 `Target Action` 警告行）：
 ```text
-┌───────────────────────── 创建清单 ─────────────────────────┐
-│  • 目标框架:  NestJS                                      │
-│  • 项目名称:  nestjs-project                              │
-│  • 开发语言:  TypeScript                                  │
-│  • 包管理器:  pnpm                                        │
-│  • 生成路径:  /path/to/nestjs-project                     │
-└───────────────────────────────────────────────────────────┘
-? 确认创建项目? (Y/n)
+Project Summary:
+  • Framework:        NestJS
+  • Package Name:     nestjs-project
+  • Language:         TypeScript
+  • Package Manager:  pnpm
+  • Target Path:      /path/to/nestjs-project
+
+? Ready to scaffold project? (Y/n)
 ```
 
 ---
@@ -172,8 +173,8 @@ templates/
    - 脚手架模板中一律存储为 `_gitignore`，在文件复制至目标项目目录时，自动重命名为 `.gitignore`。
 2. **`package.json` 动态覆写**：
    - 提取目标模板的 `package.json`；
-   - 动态修改 `name` 为用户输入的项目名；
-   - 重置 `version` 为 `0.1.0`，清空模板内部可能存在的私有发布标记。
+   - 动态修改 `name` 为解析后的合法包名；
+   - 重置 `version` 为 `0.1.0`。
 
 ---
 
@@ -183,16 +184,17 @@ templates/
 qingmei-create/
 ├── package.json              # 脚手架包元数据 (包名 @qingmeitks/create, bin: create-qingmei)
 ├── tsconfig.json             # TypeScript 构建配置
-├── tsup.config.ts            # tsup 单文件打包配置 (保留 shebang)
+├── tsup.config.ts            # tsup 打包配置 (主入口注入 shebang 与 package.json 元数据，独立构建 worker)
 ├── README.md                 # 脚手架说明文档
 ├── DESIGN.md                 # 本设计规范文档
 ├── src/
-│   ├── index.ts              # CLI 主入口 (启动版本检测、串联 5 步问答、流程中断捕获与结果呈现)
-│   ├── checkUpdate.ts        # 启动即时版本检测模块 (轻量、带超时，不阻塞正常执行)
+│   ├── index.ts              # CLI 主入口 (读取缓存并拉起 worker、串联 5 步问答、延迟清空与模板拷贝)
+│   ├── checkUpdate.ts        # 更新缓存读取、SemVer 比较、冷却期判断与 worker 调度模块
+│   ├── update-worker.ts      # 独立后台更新检测进程 (双源竞速、5s 超时、原子写缓存)
 │   ├── types.ts              # 核心数据结构接口定义
 │   ├── config.ts             # 框架列表、颜色定义、默认值与包管理器映射表
-│   ├── prompts.ts            # 交互式问答封装与目录冲突检测
-│   └── utils.ts              # 递归文件拷贝、_gitignore 转换、package.json 动态改写
+│   ├── prompts.ts            # 交互式问答封装与目录/文件冲突检测
+│   └── utils.ts              # 路径与包名规范化、目录检测/清空、递归拷贝、git 初始化
 └── templates/                # 9 套开箱即用后端工程模板
 ```
 
@@ -202,23 +204,26 @@ qingmei-create/
 
 创建完成后，脚手架会根据第四步选择的包管理器输出高亮启动指引：
 
-| 包管理器 | 依赖安装命令 | 开发启动命令 | 生产构建命令 | 生产运行命令 |
-| :--- | :--- | :--- | :--- | :--- |
-| **pnpm** | `pnpm install` | `pnpm run dev` | `pnpm run build` | `pnpm run start` |
-| **npm** | `npm install` | `npm run dev` | `npm run build` | `npm run start` |
-| **yarn** | `yarn install` | `yarn dev` | `yarn build` | `yarn start` |
-| **bun** | `bun install` | `bun dev` | `bun run build` | `bun run start` |
+| 包管理器 | 依赖安装命令 | 开发启动命令 (默认) | 开发启动命令 (NestJS) |
+| :--- | :--- | :--- | :--- |
+| **pnpm** | `pnpm install` | `pnpm run dev` | `pnpm run start:dev` |
+| **npm** | `npm install` | `npm run dev` | `npm run start:dev` |
+| **yarn** | `yarn install` | `yarn dev` | `yarn start:dev` |
+| **bun** | `bun install` | `bun dev` | `bun run start:dev` |
 
 ---
 
 ## 7. 异常处理与边界防御
 
-1. **版本检测超时控制**：
-   - 版本检测设置 1.5 秒超时或异步并发；若用户处于离线或网络受限环境，静默跳过版本检查，不卡顿 CLI 交互。
+1. **非阻塞更新检测与静默开关**：
+   - 启动时仅同步读取本地缓存（兼容 `XDG_CACHE_HOME` 与 Windows `LOCALAPPDATA`），零网络等待；
+   - 后台 Worker 通过 `Promise.any` 并发请求 npmjs / npmmirror（5 秒超时，首个响应后立即 `abort` 其余请求），并通过临时文件 + `renameSync` 原子写入缓存；
+   - 距上次检查不足 6 小时冷却期时跳过拉起 Worker；设置 `CI` 或 `NO_UPDATE_NOTIFIER`（非 `0` / `false`）时完全跳过检测与提示。
 2. **用户强制退出 (Ctrl + C)**：
-   - 捕获 `prompts` 的取消信号，友好输出 `✖ 操作已取消` 并以状态码 0 退出。
-3. **非法项目名与目录冲突**：
-   - 自动格式化项目名，并在目标目录非空时提供清空确认选项。
+   - 捕获 `prompts` 的取消信号，友好输出 `✖ Operation cancelled` 并以状态码 0 退出。
+3. **非法路径、文件冲突与安全清空**：
+   - 校验目标路径若已存在且为普通文件则直接拒绝；
+   - 非空目录默认选中 `Cancel`，清空操作延迟到最终确认及模板校验通过后执行，避免中途取消造成数据丢失。
 
 ---
 

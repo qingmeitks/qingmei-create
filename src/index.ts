@@ -55,8 +55,6 @@ function printUpdateBox(latestVersion: string, currentVersion: string): void {
   const top    = `╭${'─'.repeat(width)}╮`;
   const bottom = `╰${'─'.repeat(width)}╯`;
 
-
-
   console.log();
   console.log(yellow(top));
   console.log(yellow('│') + pad(line1) + yellow('│'));
@@ -126,8 +124,9 @@ async function main() {
         JSON.stringify(pkgContent, null, 2) + '\n',
         'utf-8'
       );
-    } catch {
-      // ignore json parse error
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn(`${yellow('⚠')} Failed to update package.json: ${message}`);
     }
   }
 
