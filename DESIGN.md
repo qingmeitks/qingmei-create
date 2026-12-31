@@ -43,9 +43,6 @@ yarn create @qingmeitks
 
 # bun
 bun create @qingmeitks
-
-# deno
-deno run -A npm:@qingmeitks/create
 ```
 
 ### 2.2 二进制字段声明
@@ -135,7 +132,6 @@ flowchart TD
 - **npm**
 - **yarn**
 - **bun**
-- **deno**
 
 #### [5/5] 确认创建 (Confirm Creation)
 在终端以结构化卡片展示用户的全部选择：
@@ -212,7 +208,6 @@ qingmei-create/
 | **npm** | `npm install` | `npm run dev` | `npm run build` | `npm run start` |
 | **yarn** | `yarn install` | `yarn dev` | `yarn build` | `yarn start` |
 | **bun** | `bun install` | `bun dev` | `bun run build` | `bun run start` |
-| **deno** | `deno install` | `deno task dev` | `deno task build` | `deno task start` |
 
 ---
 

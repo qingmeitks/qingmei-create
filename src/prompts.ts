@@ -14,17 +14,16 @@ import {
   PACKAGE_MANAGERS,
 } from './config.js';
 import type {
-  FrameworkType,
   LanguageType,
   PackageManagerType,
   ProjectAnswers,
 } from './types.js';
 import {
-  emptyDir,
   formatTargetDir,
   isEmptyDir,
+  isFilePath,
   pkgFromUserAgent,
-  toValidPackageName,
+  resolvePackageName,
 } from './utils.js';
 
 export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
@@ -71,7 +70,15 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
         initial: selectedFramework.defaultProjectName,
         validate: (val) => {
           const trimmed = val.trim();
-          return trimmed.length > 0 ? true : 'Project name cannot be empty';
+          if (trimmed.length === 0) {
+            return 'Project name cannot be empty';
+          }
+          const formatted = formatTargetDir(trimmed) || selectedFramework.defaultProjectName;
+          const resolved = path.resolve(process.cwd(), formatted);
+          if (isFilePath(resolved)) {
+            return `Target path "${formatted}" already exists and is a file, not a directory`;
+          }
+          return true;
         },
       },
       { onCancel }
@@ -80,6 +87,12 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     projectName = projectNameRes.projectName.trim();
     targetDir = formatTargetDir(projectName) || selectedFramework.defaultProjectName;
     const fullTargetDir = path.resolve(process.cwd(), targetDir);
+    const resolvedPkgName = resolvePackageName(
+      targetDir,
+      fullTargetDir,
+      selectedFramework.defaultProjectName
+    );
+    let shouldEmptyDir = false;
 
     // Check if target directory is not empty
     if (!isEmptyDir(fullTargetDir)) {
@@ -89,8 +102,9 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
           name: 'overwrite',
           message: `${yellow('⚠')} Target directory ${cyan(targetDir)} is not empty. Please choose how to proceed:`,
           choices: [
-            { title: `${red('Empty directory')} and continue`, value: 'clear' },
             { title: 'Cancel', value: 'cancel' },
+            { title: `${red('Empty directory')} and continue`, value: 'clear' },
+            { title: 'Ignore files and continue', value: 'ignore' },
           ],
           initial: 0,
         },
@@ -101,7 +115,7 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
         console.log(`\n${red('✖')} ${dim('Operation cancelled')}\n`);
         process.exit(0);
       } else if (overwriteRes.overwrite === 'clear') {
-        emptyDir(fullTargetDir);
+        shouldEmptyDir = true;
       }
     }
 
@@ -164,10 +178,13 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
     console.log();
     console.log(cyan(bold('Project Summary:')));
     console.log(`  • Framework:        ${selectedFramework.color(selectedFramework.displayName)}`);
-    console.log(`  • Project Name:     ${green(projectName)}`);
+    console.log(`  • Package Name:     ${green(resolvedPkgName)}`);
     console.log(`  • Language:         ${selectedLangObj.color(selectedLangObj.displayName)}`);
     console.log(`  • Package Manager:  ${selectedPmObj.color(selectedPmObj.displayName)}`);
     console.log(`  • Target Path:      ${dim(fullTargetDir)}`);
+    if (shouldEmptyDir) {
+      console.log(`  • Target Action:    ${red('Empty existing directory before scaffolding')}`);
+    }
     console.log();
 
     const confirmRes = await prompts(
@@ -187,10 +204,11 @@ export async function promptProjectSetup(): Promise<ProjectAnswers | null> {
 
     return {
       framework: selectedFramework.name,
-      projectName: toValidPackageName(projectName),
+      projectName: resolvedPkgName,
       targetDir,
       language,
       packageManager,
+      shouldEmptyDir,
       confirm: true,
     };
   } catch (error) {

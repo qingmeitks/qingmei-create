@@ -12,7 +12,7 @@
 - 🎯 **纯 5 步交互**：清晰优雅的终端问答引导，即用即走。
 - 📦 **主流后端框架聚合**：内置 NestJS、Express、Koa、Fastify、Hono。
 - 🔷 **双语言支持**：全面支持 TypeScript 与 JavaScript (ESM)。
-- 🛠️ **多运行时与包管理器**：无缝适配 `pnpm`、`npm`、`yarn`、`bun`、`deno`。
+- 🛠️ **多运行时与包管理器**：无缝适配 `pnpm`、`npm`、`yarn`、`bun`。
 - 🔄 **智能更新提示**：本地缓存 + 后台 worker 模式，零启动延迟，始终置顶显示。
 - 🛡️ **命令安全隔离**：二进制注册为 `create-qingmei`，与全局 `@qingmeitks/cli` 零冲突。
 
@@ -34,9 +34,6 @@ yarn create @qingmeitks
 
 # bun
 bun create @qingmeitks
-
-# deno
-deno run -A npm:@qingmeitks/create
 ```
 
 ---
@@ -68,7 +65,6 @@ deno run -A npm:@qingmeitks/create
     npm
     yarn
     bun
-    deno
 
 Project Summary:
   • 目标框架:      NestJS

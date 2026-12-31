@@ -1,7 +1,6 @@
 import {
   blue,
   cyan,
-  green,
   magenta,
   red,
   yellow,
@@ -110,20 +109,9 @@ export const PACKAGE_MANAGERS: PackageManagerOption[] = [
     color: lightGreen,
     commands: {
       install: 'bun install',
-      dev: () => 'bun dev',
+      dev: (isNest) => (isNest ? 'bun run start:dev' : 'bun dev'),
       build: 'bun run build',
       start: 'bun run start',
-    },
-  },
-  {
-    name: 'deno',
-    displayName: 'deno',
-    color: green,
-    commands: {
-      install: 'deno install',
-      dev: () => 'deno task dev',
-      build: 'deno task build',
-      start: 'deno task start',
     },
   },
 ];

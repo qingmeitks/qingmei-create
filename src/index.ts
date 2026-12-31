@@ -11,10 +11,36 @@ import {
 import { readUpdateCache, spawnUpdateWorker } from './checkUpdate.js';
 import { PACKAGE_MANAGERS } from './config.js';
 import { promptProjectSetup } from './prompts.js';
-import { copyDir, tryGitInit } from './utils.js';
+import { copyDir, emptyDir, tryGitInit } from './utils.js';
 
-const PKG_NAME = '@qingmeitks/create';
-const CURRENT_VERSION = '0.1.1';
+declare const __PKG_NAME__: string | undefined;
+declare const __PKG_VERSION__: string | undefined;
+
+function getPkgMeta(): { name: string; version: string } {
+  if (
+    typeof __PKG_NAME__ !== 'undefined' &&
+    typeof __PKG_VERSION__ !== 'undefined'
+  ) {
+    return { name: __PKG_NAME__, version: __PKG_VERSION__ };
+  }
+
+  try {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const pkgPath = path.resolve(__dirname, '../package.json');
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8')) as {
+      name?: string;
+      version?: string;
+    };
+    return {
+      name: pkg.name || '@qingmeitks/create',
+      version: pkg.version || '0.0.0',
+    };
+  } catch {
+    return { name: '@qingmeitks/create', version: '0.0.0' };
+  }
+}
+
+const { name: PKG_NAME, version: CURRENT_VERSION } = getPkgMeta();
 
 /** Render a pnpm/vite-style bordered update notification box. */
 function printUpdateBox(latestVersion: string, currentVersion: string): void {
@@ -62,7 +88,7 @@ async function main() {
     return;
   }
 
-  const { framework, projectName, targetDir, language, packageManager } = answers;
+  const { framework, projectName, targetDir, language, packageManager, shouldEmptyDir } = answers;
   const fullTargetDir = path.resolve(process.cwd(), targetDir);
 
   // Locate template directory
@@ -78,6 +104,11 @@ async function main() {
   if (!fs.existsSync(templateDir)) {
     console.error(`\n❌ Template not found: ${templateName}\n`);
     process.exit(1);
+  }
+
+  // Empty target directory only after final confirmation & template verification
+  if (shouldEmptyDir) {
+    emptyDir(fullTargetDir);
   }
 
   // Copy template files
@@ -118,7 +149,8 @@ async function main() {
   console.log('\nNext steps:\n');
 
   if (relativeDir !== '') {
-    console.log(`  ${cyan(`cd ${targetDir}`)}`);
+    const cdTarget = /\s/.test(targetDir) ? `"${targetDir}"` : targetDir;
+    console.log(`  ${cyan(`cd ${cdTarget}`)}`);
   }
   console.log(`  ${cyan(installCmd)}`);
   console.log(`  ${cyan(devCmd)}`);

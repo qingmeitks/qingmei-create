@@ -12,7 +12,7 @@
 - 🎯 **5-Step Interactive Flow**: Elegant and intuitive terminal prompts.
 - 📦 **Aggregated Backend Frameworks**: Built-in starters for NestJS, Express, Koa, Fastify, and Hono.
 - 🔷 **Dual Language Support**: Full support for TypeScript and JavaScript (ESM).
-- 🛠️ **Multi-Runtime & Package Managers**: Seamless compatibility with `pnpm`, `npm`, `yarn`, `bun`, and `deno`.
+- 🛠️ **Multi-Runtime & Package Managers**: Seamless compatibility with `pnpm`, `npm`, `yarn`, and `bun`.
 - 🔄 **Smart Update Notifier**: Uses a local cache + detached background worker (same pattern as pnpm/Vite) — zero startup delay, always visible at the top of the output.
 - 🛡️ **Binary Isolation**: Registered binary as `create-qingmei`, preventing conflicts with global `@qingmeitks/cli`.
 
@@ -34,9 +34,6 @@ yarn create @qingmeitks
 
 # bun
 bun create @qingmeitks
-
-# deno
-deno run -A npm:@qingmeitks/create
 ```
 
 ---
@@ -68,7 +65,6 @@ deno run -A npm:@qingmeitks/create
     npm
     yarn
     bun
-    deno
 
 Project Summary:
   • Framework:        NestJS
