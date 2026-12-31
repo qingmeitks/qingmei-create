@@ -2,7 +2,7 @@
 
 [English](./DESIGN.md) | **简体中文**
 
-> **版本**：v0.1.2  
+> **版本**：v0.1.3  
 > **定位**：轻量、极速的聚合后端项目脚手架  
 > **包名**：`@qingmeitks/create`  
 > **推荐命令**：`npm create @qingmeitks` / `pnpm create @qingmeitks` / `bun create @qingmeitks`  
@@ -99,10 +99,10 @@ CLI 通过零依赖模块 `src/cli.ts` 解析命令行参数（支持 `--flag va
 脚手架启动时输出简洁单行标题；若本地缓存中存在新版本（且未设置 `CI` / `NO_UPDATE_NOTIFIER`），**直接在问答开始前置顶显示圆角提示框**，并根据当前包管理器及调用方式（全局安装 vs `create`/`npx`/`dlx` 临时执行）智能生成升级命令：
 
 ```text
-@qingmeitks/create v0.1.2
+@qingmeitks/create v0.1.3
 
 ╭──────────────────────────────────╮
-│  Update available! 0.1.2 → 0.2.0 │
+│  Update available! 0.1.3 → 0.2.0 │
 │  Run: npm i -g @qingmeitks/create│
 ╰──────────────────────────────────╯
 ```
@@ -175,7 +175,7 @@ Project Summary:
   • Target Path:      /path/to/nestjs-project
   • Source:           Official CLI (auto-fallback to built-in if unavailable)
 
-? Ready to scaffold project? (Y/n)
+? Ready to scaffold project? › (Y/n) - Default: Yes (Enter)
 ```
 
 ---

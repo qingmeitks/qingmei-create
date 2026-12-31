@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./DESIGN_ZH.md)
 
-> **Version**: v0.1.2  
+> **Version**: v0.1.3  
 > **Positioning**: Lightweight, ultrafast aggregation scaffolding CLI for backend projects  
 > **Package Name**: `@qingmeitks/create`  
 > **Recommended Commands**: `npm create @qingmeitks` / `pnpm create @qingmeitks` / `bun create @qingmeitks`  
@@ -99,10 +99,10 @@ Command-line arguments are parsed by the zero-dependency module `src/cli.ts` (su
 The CLI prints a clean single-line header at startup. When a newer version exists in the local cache (and neither `CI` nor `NO_UPDATE_NOTIFIER` is set), a rounded update box is rendered **before any prompts**, adapting the suggested command to the detected package manager and invocation mode (global install vs ephemeral `create`/`npx`/`dlx`):
 
 ```text
-@qingmeitks/create v0.1.2
+@qingmeitks/create v0.1.3
 
 ╭──────────────────────────────────╮
-│  Update available! 0.1.2 → 0.2.0 │
+│  Update available! 0.1.3 → 0.2.0 │
 │  Run: npm i -g @qingmeitks/create│
 ╰──────────────────────────────────╯
 ```
@@ -175,7 +175,7 @@ Project Summary:
   • Target Path:      /path/to/nestjs-project
   • Source:           Official CLI (auto-fallback to built-in if unavailable)
 
-? Ready to scaffold project? (Y/n)
+? Ready to scaffold project? › (Y/n) - Default: Yes (Enter)
 ```
 
 ---

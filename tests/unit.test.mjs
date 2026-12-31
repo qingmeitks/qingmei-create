@@ -3,8 +3,10 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PassThrough } from 'node:stream';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import prompts from 'prompts';
 import {
   compareSemVer,
   extractRangeInfo,
@@ -34,6 +36,9 @@ const checkUpdate = await import(
 const config = await import(pathToFileURL(path.join(testDistDir, 'config.js')).href);
 const official = await import(
   pathToFileURL(path.join(testDistDir, 'official.js')).href
+);
+const promptsModule = await import(
+  pathToFileURL(path.join(testDistDir, 'prompts.js')).href
 );
 
 describe('utils', () => {
@@ -757,5 +762,86 @@ describe('official', () => {
         yes: true,
       })
     );
+  });
+});
+
+describe('prompts', () => {
+  const runConfirmWithInput = async (question, input) => {
+    const stdin = new PassThrough();
+    const stdout = new PassThrough();
+    stdout.columns = 80;
+
+    let output = '';
+    stdout.on('data', (chunk) => {
+      output += chunk.toString('utf-8');
+    });
+
+    const promise = prompts({ ...question, stdin, stdout });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const renderedBeforeSubmit = output;
+    stdin.write(input);
+    const result = await promise;
+    stdin.end();
+    stdout.end();
+
+    return { result, renderedBeforeSubmit, output };
+  };
+
+  it('createConfirmPrompt attaches default-action hints', () => {
+    assert.deepEqual(
+      promptsModule.createConfirmPrompt('confirm', 'Ready to scaffold project?', true),
+      {
+        type: 'confirm',
+        name: 'confirm',
+        message: 'Ready to scaffold project?',
+        initial: true,
+        yesOption: '(Y/n) - Default: Yes (Enter)',
+        noOption: '(y/N) - Default: No (Enter)',
+      }
+    );
+
+    assert.deepEqual(
+      promptsModule.createConfirmPrompt('install', 'Install dependencies now?', false),
+      {
+        type: 'confirm',
+        name: 'install',
+        message: 'Install dependencies now?',
+        initial: false,
+        yesOption: '(Y/n) - Default: Yes (Enter)',
+        noOption: '(y/N) - Default: No (Enter)',
+      }
+    );
+  });
+
+  it('renders default Yes/No hints and resolves Enter/explicit keys accurately', async () => {
+    const defaultYes = await runConfirmWithInput(
+      promptsModule.createConfirmPrompt('confirm', 'Ready to scaffold project?', true),
+      '\r'
+    );
+    assert.ok(defaultYes.renderedBeforeSubmit.includes('(Y/n) - Default: Yes (Enter)'));
+    assert.deepEqual(defaultYes.result, { confirm: true });
+    assert.ok(defaultYes.output.includes('yes'));
+
+    const defaultNo = await runConfirmWithInput(
+      promptsModule.createConfirmPrompt('install', 'Install dependencies now?', false),
+      '\r'
+    );
+    assert.ok(defaultNo.renderedBeforeSubmit.includes('(y/N) - Default: No (Enter)'));
+    assert.deepEqual(defaultNo.result, { install: false });
+    assert.ok(defaultNo.output.includes('no'));
+
+    const overrideNo = await runConfirmWithInput(
+      promptsModule.createConfirmPrompt('confirm', 'Ready to scaffold project?', true),
+      'n'
+    );
+    assert.deepEqual(overrideNo.result, { confirm: false });
+    assert.ok(overrideNo.output.includes('no'));
+
+    const overrideYes = await runConfirmWithInput(
+      promptsModule.createConfirmPrompt('install', 'Install dependencies now?', false),
+      'y'
+    );
+    assert.deepEqual(overrideYes.result, { install: true });
+    assert.ok(overrideYes.output.includes('yes'));
   });
 });

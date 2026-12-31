@@ -38,6 +38,32 @@ const DEFAULT_CLI_OPTIONS: CliOptions = {
   version: false,
 };
 
+type ConfirmPromptQuestion<T extends string> = prompts.PromptObject<T> & {
+  type: 'confirm';
+  initial: boolean;
+  yesOption: string;
+  noOption: string;
+};
+
+export const CONFIRM_HINT_OPTIONS = {
+  yesOption: '(Y/n) - Default: Yes (Enter)',
+  noOption: '(y/N) - Default: No (Enter)',
+} as const;
+
+export function createConfirmPrompt<T extends string>(
+  name: T,
+  message: string,
+  initial: boolean
+): ConfirmPromptQuestion<T> {
+  return {
+    type: 'confirm',
+    name,
+    message,
+    initial,
+    ...CONFIRM_HINT_OPTIONS,
+  };
+}
+
 export async function promptProjectSetup(
   cliOptions?: CliOptions
 ): Promise<ProjectAnswers | null> {
@@ -264,12 +290,7 @@ export async function promptProjectSetup(
       console.log();
 
       const confirmRes = await prompts(
-        {
-          type: 'confirm',
-          name: 'confirm',
-          message: 'Ready to scaffold project?',
-          initial: true,
-        },
+        createConfirmPrompt('confirm', 'Ready to scaffold project?', true),
         { onCancel }
       );
 
@@ -298,12 +319,11 @@ export async function promptInstallDependencies(
 ): Promise<boolean> {
   let cancelled = false;
   const res = await prompts(
-    {
-      type: 'confirm',
-      name: 'install',
-      message: `Install dependencies now (${cyan(installCmd)})?`,
-      initial: false,
-    },
+    createConfirmPrompt(
+      'install',
+      `Install dependencies now (${cyan(installCmd)})?`,
+      false
+    ),
     {
       onCancel: () => {
         cancelled = true;
@@ -317,12 +337,11 @@ export async function promptInstallDependencies(
 export async function promptFallbackToBuiltin(): Promise<boolean> {
   let cancelled = false;
   const res = await prompts(
-    {
-      type: 'confirm',
-      name: 'fallback',
-      message: 'Official CLI failed or unreachable. Fall back to the built-in template?',
-      initial: true,
-    },
+    createConfirmPrompt(
+      'fallback',
+      'Official CLI failed or unreachable. Fall back to the built-in template?',
+      true
+    ),
     {
       onCancel: () => {
         cancelled = true;

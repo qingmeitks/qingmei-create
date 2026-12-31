@@ -8,6 +8,19 @@
 
 ---
 
+## [0.1.3] - 2027-01-01
+
+### ✨ 新特性
+
+- **确认提示默认操作引导**：为所有交互式 `confirm` 确认提示（项目创建确认、立即安装依赖确认、官方 CLI 失败回退内置模板确认）增加明确的默认操作提示（`(Y/n) - Default: Yes (Enter)` / `(y/N) - Default: No (Enter)`），提交后自动隐藏。
+
+### 📦 打包、测试与 CI/CD
+
+- **精简 npm 发布包体积**：从 `package.json` 的 `"files"` 字段移除 `CHANGELOG*`、`CONTRIBUTING*` 及冗余的 `LICENSE` 条目，避免将非必要文档打入 npm 发布包。
+- **Node 18 ESM 单测兼容与 CI 升级**：修复 `tests/unit.test.mjs` 在 Node 18 下的 ESM 模块兼容性，补充 `prompts` 确认提示单元测试（共 24 项），关闭 CI 矩阵 `fail-fast` 并将 GitHub Actions 升级至 v6。
+
+---
+
 ## [0.1.2] - 2026-12-31
 
 ### ✨ 新特性

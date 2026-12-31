@@ -1,6 +1,6 @@
 {
   "name": "@qingmeitks/create",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Lightweight aggregation scaffolding CLI for creating backend projects (NestJS, Express, Koa, Fastify, Hono)",
   "type": "module",
   "bin": {
@@ -18,12 +18,7 @@
     "dist",
     "templates",
     "README.md",
-    "README_ZH.md",
-    "CHANGELOG.md",
-    "CHANGELOG_ZH.md",
-    "CONTRIBUTING.md",
-    "CONTRIBUTING_ZH.md",
-    "LICENSE"
+    "README_ZH.md"
   ],
   "publishConfig": {
     "access": "public",
