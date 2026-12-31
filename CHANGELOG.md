@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.1.2] - 2026-12-31
+
+### ✨ Features
+
+- **Official-First Scaffolding with Offline Fallback**: `nestjs-ts` and `hono-ts` now invoke their upstream official CLIs (`@nestjs/cli` / `create-hono`) by default for real-time parity, with automatic/interactive fallback to synced built-in templates if unavailable (and partial-output cleanup). Pass `--offline` / `--builtin` to always use built-in templates instantly.
+- **CLI Arguments & Non-Interactive Mode**: Added zero-dependency argument parsing (`src/cli.ts`) supporting `[project-name]`, `-f/--framework`, `-l/--lang`, `-t/--template`, `-p/--pm`, `-y/--yes`, `--overwrite`, `--no-git`, `--install`, `--offline/--builtin`, `-h/--help`, and `-v/--version`.
+- **Optional Dependency Installation & Git Skip**: Added `--no-git`, `--install`, and an interactive post-scaffold install confirmation prompt.
+- **Smart Update Notification Command**: The update banner now adapts its suggested upgrade command to the detected package manager (`npm`/`pnpm`/`yarn`/`bun`) and invocation mode (global install vs ephemeral `<pm> create @qingmeitks@latest`).
+- **Bilingual Design Documentation**: Split design docs into English (`DESIGN.md`) and Simplified Chinese (`DESIGN_ZH.md`), synced with the current architecture and linked from both READMEs.
+
+### 🐛 Bug Fixes & Hardening
+
+- **Safe Directory Clearing**: Deferred `emptyDir()` until after final confirmation and template verification, defaulted conflict prompts to `Cancel`, and added an `Ignore files and continue` option.
+- **Path & Package Name Safety**: Handled `.` / `./`, nested paths, scoped package names (`@org/pkg`), trailing forward/back slashes, and rejected target paths that already exist as regular files.
+- **NestJS Command & Runtime Fixes**: Fixed `bun` dev command for NestJS (`bun run start:dev`), handled `@nestjs/cli@12.1.0` non-interactive prompts (`--no-observe`, `--no-interactive`), and removed the unstable `deno` option.
+- **Build-Time Version Injection**: Replaced hardcoded CLI name/version with `tsup` `define` injection from `package.json`.
+- **Hardened Update Checker**: Added SemVer 2.0.0 prerelease comparison, 6-hour worker refresh cooldown, `CI` / `NO_UPDATE_NOTIFIER` opt-out flags, `XDG_CACHE_HOME` / Windows `LOCALAPPDATA` cache paths, and atomic temp-file + rename cache writes.
+- **Nested `.git` Guard**: Explicitly skipped `.git` in `copyDir()` and removed the stale untracked `.git` directory from `template-nestjs-ts`.
+
+### 📦 Templates, Testing & CI/CD
+
+- **Templates Synced to Latest Stable Versions**:
+  - Synced `template-nestjs-ts` to `@nestjs/cli@12.1.0` (`--skip-git`, `--no-observe`, `--skip-skills`, `--no-interactive`) and `template-hono-ts` to `create-hono@0.20.0` (removed stray `pnpm-workspace.yaml`, added `private: true`).
+  - Upgraded all 7 curated blueprints (`express`, `koa`, `fastify`, `hono-js`) to latest stable versions including `hono@5`, `@koa/bodyparser@6`, `@koa/router@16`, `tsup@9`, `typescript@7`, `express@5.3.0`, `koa@3.3.1`, and `fastify@5.12.10`.
+  - Removed deprecated `@types/koa__router` stub package from Koa TS, added `typecheck` scripts to Express/Koa/Fastify TS, and added `SIGINT`/`SIGTERM` graceful shutdown to all 7 curated starters.
+- **Testing & Automation**:
+  - Added zero-dependency `node:test` unit suite (`tests/unit.test.mjs`, 22 tests).
+  - Upgraded `scripts/test-scaffold.mjs` to real E2E testing against `dist/index.js`.
+  - Added real template smoke test script (`npm run test:templates`: install, typecheck, build, HTTP probe, graceful shutdown).
+  - Upgraded `scripts/update-blueprints.mjs` to concurrent `fetch()` with SemVer major-locking (`--major` opt-in), and hardened `scripts/sync-templates.mjs` error handling and cross-platform spawning.
+  - Aligned `.github/workflows/ci.yml` to `npm ci` (`typecheck`, `build`, `test:unit`, `test:e2e`, `npm pack --dry-run`), fixed newline escaping in `close-pr.yml`, and added weekly `.github/workflows/sync-templates.yml` drift-detection PR workflow.
+
+---
+
 ## [0.1.1] - 2026-09-03
 
 ### 🔔 Improved Update Notifications

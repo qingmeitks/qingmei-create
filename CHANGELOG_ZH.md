@@ -8,6 +8,40 @@
 
 ---
 
+## [0.1.2] - 2026-12-31
+
+### ✨ 新特性
+
+- **官方优先 + 离线回退机制**：`nestjs-ts` 与 `hono-ts` 默认在线调用官方 CLI（`@nestjs/cli` / `create-hono`）保证实时一致，失败或断网时支持自动/交互回退至同步内置模板并清理半成品；也可传入 `--offline` / `--builtin` 强制使用内置模板秒级创建。
+- **命令行参数与非交互模式**：新增零依赖参数解析模块（`src/cli.ts`），支持 `[project-name]`、`-f/--framework`、`-l/--lang`、`-t/--template`、`-p/--pm`、`-y/--yes`、`--overwrite`、`--no-git`、`--install`、`--offline/--builtin`、`-h/--help`、`-v/--version`。
+- **可选跳过 Git 与依赖安装**：支持 `--no-git`、`--install` 以及创建完成后的交互式依赖安装确认。
+- **智能更新提示命令**：根据当前包管理器（`npm`/`pnpm`/`yarn`/`bun`）及调用方式（全局安装 vs 临时执行 `<pm> create @qingmeitks@latest`）自动生成对应的升级命令。
+- **双语架构设计文档**：拆分为英文版 `DESIGN.md` 与中文版 `DESIGN_ZH.md`，全面同步当前架构并在双语 README 中添加入口链接。
+
+### 🐛 修复与加固
+
+- **目录安全清空**：`emptyDir()` 延迟至最终确认及模板校验通过后执行；目录冲突默认项改为 `Cancel`，并新增 `Ignore files and continue` 选项。
+- **路径与包名规范化**：兼容 `.` / `./`、多级路径、scoped 包名（`@org/pkg`）与末尾正反斜杠；若目标路径已存在且为普通文件则明确拒绝。
+- **NestJS 与运行时修复**：修复 `bun` 下 NestJS 启动命令（`bun run start:dev`），适配 `@nestjs/cli@12.1.0` 新增非交互参数（`--no-observe`、`--no-interactive`），并移除尚不稳定的 `deno` 选项。
+- **构建期注入版本号**：通过 `tsup` 的 `define` 自动从 `package.json` 注入包名与版本号，消除硬编码。
+- **更新检测加固**：按 SemVer 2.0.0 规则支持预发布版本比较，新增 6 小时后台刷新冷却期、`CI` / `NO_UPDATE_NOTIFIER` 静默开关、`XDG_CACHE_HOME` / Windows `LOCALAPPDATA` 缓存路径与原子写入缓存。
+- **防嵌套 `.git`**：`copyDir()` 显式跳过 `.git` 目录，并移除 `template-nestjs-ts` 内残留的未跟踪 `.git`。
+
+### 📦 模板、测试与 CI/CD
+
+- **9 套模板全量同步至最新稳定版**：
+  - `template-nestjs-ts` 同步至 `@nestjs/cli@12.1.0`（`--skip-git`、`--no-observe`、`--skip-skills`、`--no-interactive`）；`template-hono-ts` 同步至 `create-hono@0.20.0`（移除 `pnpm-workspace.yaml` 并补充 `private: true`）。
+  - 7 套精选蓝图（`express`、`koa`、`fastify`、`hono-js`）升级至最新稳定版，包括 `hono@5`、`@koa/bodyparser@6`、`@koa/router@16`、`tsup@9`、`typescript@7`、`express@5.3.0`、`koa@3.3.1`、`fastify@5.12.10`。
+  - 移除 Koa TS 中已弃用的 `@types/koa__router` 空包；为 Express/Koa/Fastify TS 补充 `typecheck` 脚本；为 7 套精选模板补充 `SIGINT`/`SIGTERM` 优雅停机。
+- **测试与工程自动化**：
+  - 新增零依赖 `node:test` 单元测试套件（`tests/unit.test.mjs`，22 项测试）。
+  - 重写 `scripts/test-scaffold.mjs` 为基于 `dist/index.js` 的真实 CLI E2E 测试。
+  - 新增模板真实冒烟测试脚本 `npm run test:templates`（安装、类型检查、构建、HTTP 探测与优雅退出）。
+  - 升级 `scripts/update-blueprints.mjs` 为并发 `fetch()` + SemVer 主版本锁定（支持 `--major`），加固 `scripts/sync-templates.mjs` 错误退出与跨平台执行。
+  - `.github/workflows/ci.yml` 对齐 `npm ci`（`typecheck`、`build`、`test:unit`、`test:e2e`、`npm pack --dry-run`），修复 `close-pr.yml` 换行转义，新增每周定时漂移检测与自动 PR 工作流 `.github/workflows/sync-templates.yml`。
+
+---
+
 ## [0.1.1] - 2026-09-03
 
 ### 🔔 更新提示机制重构

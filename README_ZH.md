@@ -67,7 +67,7 @@ npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
 ## 📋 交互流程 (5 步指引)
 
 ```text
-@qingmeitks/create v0.1.1
+@qingmeitks/create v0.1.2
 
 ? Select a framework › - Use arrow-keys. Return to submit.
 ❯   NestJS     Enterprise-grade progressive Node.js framework (TypeScript-first)
