@@ -95,7 +95,7 @@ Project Summary:
   • Package Manager:  pnpm
   • Target Path:      /path/to/nestjs-project
 
-? Ready to scaffold project? (Y/n)
+? Ready to scaffold project? › (Y/n) - Default: Yes (Enter)
 ```
 
 ---

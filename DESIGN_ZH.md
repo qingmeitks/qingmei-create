@@ -175,7 +175,7 @@ Project Summary:
   • Target Path:      /path/to/nestjs-project
   • Source:           Official CLI (auto-fallback to built-in if unavailable)
 
-? Ready to scaffold project? (Y/n)
+? Ready to scaffold project? › (Y/n) - Default: Yes (Enter)
 ```
 
 ---
