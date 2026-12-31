@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   compareSemVer,
@@ -16,34 +16,25 @@ const projectRoot = path.resolve(__dirname, '..');
 const testDistDir = path.resolve(projectRoot, '.test-dist');
 const tscBin = path.resolve(projectRoot, 'node_modules/typescript/bin/tsc');
 
-let utils;
-let cli;
-let checkUpdate;
-let config;
-let official;
-
-before(async () => {
-  fs.rmSync(testDistDir, { recursive: true, force: true });
-  execFileSync(
-    process.execPath,
-    [tscBin, '--outDir', testDistDir, '--declaration', 'false'],
-    { cwd: projectRoot, stdio: 'inherit' }
-  );
-
-  utils = await import(pathToFileURL(path.join(testDistDir, 'utils.js')).href);
-  cli = await import(pathToFileURL(path.join(testDistDir, 'cli.js')).href);
-  checkUpdate = await import(
-    pathToFileURL(path.join(testDistDir, 'checkUpdate.js')).href
-  );
-  config = await import(pathToFileURL(path.join(testDistDir, 'config.js')).href);
-  official = await import(
-    pathToFileURL(path.join(testDistDir, 'official.js')).href
-  );
-});
-
-after(() => {
+fs.rmSync(testDistDir, { recursive: true, force: true });
+execFileSync(
+  process.execPath,
+  [tscBin, '--outDir', testDistDir, '--declaration', 'false'],
+  { cwd: projectRoot, stdio: 'inherit' }
+);
+process.on('exit', () => {
   fs.rmSync(testDistDir, { recursive: true, force: true });
 });
+
+const utils = await import(pathToFileURL(path.join(testDistDir, 'utils.js')).href);
+const cli = await import(pathToFileURL(path.join(testDistDir, 'cli.js')).href);
+const checkUpdate = await import(
+  pathToFileURL(path.join(testDistDir, 'checkUpdate.js')).href
+);
+const config = await import(pathToFileURL(path.join(testDistDir, 'config.js')).href);
+const official = await import(
+  pathToFileURL(path.join(testDistDir, 'official.js')).href
+);
 
 describe('utils', () => {
   it('formatTargetDir trims whitespace and trailing slashes', () => {
@@ -404,6 +395,10 @@ describe('checkUpdate', () => {
 
     try {
       fs.mkdirSync(workerTestDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(workerTestDir, 'package.json'),
+        JSON.stringify({ type: 'module' })
+      );
       fs.copyFileSync(
         path.join(testDistDir, 'checkUpdate.js'),
         path.join(workerTestDir, 'checkUpdate.js')
