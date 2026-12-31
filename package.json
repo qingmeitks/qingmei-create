@@ -18,12 +18,7 @@
     "dist",
     "templates",
     "README.md",
-    "README_ZH.md",
-    "CHANGELOG.md",
-    "CHANGELOG_ZH.md",
-    "CONTRIBUTING.md",
-    "CONTRIBUTING_ZH.md",
-    "LICENSE"
+    "README_ZH.md"
   ],
   "publishConfig": {
     "access": "public",
