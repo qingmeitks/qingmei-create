@@ -694,6 +694,8 @@ describe('official', () => {
       'pnpm',
       '--skip-git',
       '--skip-install',
+      '--no-observe',
+      '--no-interactive',
     ]);
     assert.equal(nestPnpm.note, undefined);
 
@@ -710,6 +712,7 @@ describe('official', () => {
     assert.ok(nestBun.args.includes('npm'));
     assert.ok(!nestBun.args.includes('--skip-git'));
     assert.ok(!nestBun.args.includes('--skip-install'));
+    assert.ok(!nestBun.args.includes('--no-interactive'));
     assert.ok(nestBun.note && nestBun.note.includes('bun'));
 
     const honoNonInteractive = official.buildOfficialCommand({

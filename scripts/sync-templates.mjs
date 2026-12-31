@@ -113,6 +113,9 @@ function syncNestjsTs() {
       'npm',
       '--skip-install',
       '--skip-git',
+      '--no-observe',
+      '--skip-skills',
+      '--no-interactive',
     ],
     { cwd: tempBaseDir }
   );

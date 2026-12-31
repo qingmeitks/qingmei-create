@@ -1,6 +1,5 @@
 {
   "name": "template-hono-ts",
-  "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -8,13 +7,15 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.1",
-    "hono": "^4.13.5"
+    "@hono/node-server": "^2.1.4",
+    "hono": "^5.0.0"
   },
   "devDependencies": {
+    "@hono/cli": "^1.0.0",
     "@types/node": "^26.1.1",
     "tsx": "^4.23.0",
     "typescript": "^7.0.2"
   },
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "private": true
 }

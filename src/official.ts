@@ -73,6 +73,7 @@ export function buildOfficialCommand(
       nestPm,
       ...(noGit ? ['--skip-git'] : []),
       ...(install ? [] : ['--skip-install']),
+      ...(yes ? ['--no-observe', '--no-interactive'] : []),
     ];
 
     return { command: 'npx', args, note };
