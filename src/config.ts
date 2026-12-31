@@ -1,7 +1,6 @@
 import {
   blue,
   cyan,
-  green,
   magenta,
   red,
   yellow,
@@ -78,8 +77,6 @@ export const PACKAGE_MANAGERS: PackageManagerOption[] = [
     commands: {
       install: 'pnpm install',
       dev: (isNest) => (isNest ? 'pnpm run start:dev' : 'pnpm run dev'),
-      build: 'pnpm run build',
-      start: 'pnpm run start',
     },
   },
   {
@@ -89,8 +86,6 @@ export const PACKAGE_MANAGERS: PackageManagerOption[] = [
     commands: {
       install: 'npm install',
       dev: (isNest) => (isNest ? 'npm run start:dev' : 'npm run dev'),
-      build: 'npm run build',
-      start: 'npm run start',
     },
   },
   {
@@ -100,8 +95,6 @@ export const PACKAGE_MANAGERS: PackageManagerOption[] = [
     commands: {
       install: 'yarn install',
       dev: (isNest) => (isNest ? 'yarn start:dev' : 'yarn dev'),
-      build: 'yarn build',
-      start: 'yarn start',
     },
   },
   {
@@ -110,20 +103,7 @@ export const PACKAGE_MANAGERS: PackageManagerOption[] = [
     color: lightGreen,
     commands: {
       install: 'bun install',
-      dev: () => 'bun dev',
-      build: 'bun run build',
-      start: 'bun run start',
-    },
-  },
-  {
-    name: 'deno',
-    displayName: 'deno',
-    color: green,
-    commands: {
-      install: 'deno install',
-      dev: () => 'deno task dev',
-      build: 'deno task build',
-      start: 'deno task start',
+      dev: (isNest) => (isNest ? 'bun run start:dev' : 'bun dev'),
     },
   },
 ];

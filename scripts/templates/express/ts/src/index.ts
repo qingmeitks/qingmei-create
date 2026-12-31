@@ -21,6 +21,15 @@ app.get('/health', (req: Request, res: Response) => {
   });
 });
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`🚀 Express server running on: http://localhost:${port}`);
 });
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    console.log(`\nReceived ${signal}, shutting down gracefully...`);
+    server.close(() => {
+      process.exit(0);
+    });
+  });
+}

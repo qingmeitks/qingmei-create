@@ -36,23 +36,34 @@ async function fetchLatestVersion(registry: string, signal: AbortSignal): Promis
 async function run() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
+  const tmpFile = `${cacheFile}.${process.pid}.tmp`;
 
   try {
     const version = await Promise.any(
       REGISTRIES.map((r) => fetchLatestVersion(r, controller.signal))
     );
     clearTimeout(timer);
+    controller.abort();
 
-    // Ensure cache directory exists
+    // Ensure cache directory exists and write atomically via temp file + rename
     fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
     fs.writeFileSync(
-      cacheFile,
+      tmpFile,
       JSON.stringify({ latestVersion: version, checkedAt: Date.now() }),
       'utf-8'
     );
+    fs.renameSync(tmpFile, cacheFile);
   } catch {
     // Network error / timeout — do nothing, keep old cache
     clearTimeout(timer);
+    controller.abort();
+    try {
+      if (fs.existsSync(tmpFile)) {
+        fs.unlinkSync(tmpFile);
+      }
+    } catch {
+      // Ignore cleanup error
+    }
   }
 }
 

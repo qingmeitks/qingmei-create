@@ -8,12 +8,12 @@
 
 ## ✨ Features
 
-- ⚡ **Zero-Latency Scaffolding**: Built-in templates with no remote downloading needed; generates projects in milliseconds.
+- ⚡ **Official-First + Instant Offline Fallback**: Uses official CLIs live by default for NestJS and Hono (TS), with automatic fallback to synced built-in templates (or pass `--offline` for instant zero-latency scaffolding).
 - 🎯 **5-Step Interactive Flow**: Elegant and intuitive terminal prompts.
 - 📦 **Aggregated Backend Frameworks**: Built-in starters for NestJS, Express, Koa, Fastify, and Hono.
 - 🔷 **Dual Language Support**: Full support for TypeScript and JavaScript (ESM).
-- 🛠️ **Multi-Runtime & Package Managers**: Seamless compatibility with `pnpm`, `npm`, `yarn`, `bun`, and `deno`.
-- 🔄 **Smart Update Notifier**: Uses a local cache + detached background worker (same pattern as pnpm/Vite) — zero startup delay, always visible at the top of the output.
+- 🛠️ **Multi-Runtime & Package Managers**: Seamless compatibility with `pnpm`, `npm`, `yarn`, and `bun`.
+- 🔄 **Smart Update Notifier**: Local cache + detached background worker (same pattern as pnpm/Vite) with context-aware upgrade commands (`npm`/`pnpm`/`yarn`/`bun`, global vs `create @latest`) — zero startup delay, always visible at the top.
 - 🛡️ **Binary Isolation**: Registered binary as `create-qingmei`, preventing conflicts with global `@qingmeitks/cli`.
 
 ---
@@ -34,45 +34,63 @@ yarn create @qingmeitks
 
 # bun
 bun create @qingmeitks
-
-# deno
-deno run -A npm:@qingmeitks/create
 ```
+
+### CLI Options & Non-Interactive Mode
+
+You can pass flags directly (when using `npm create`, add `--` before CLI options):
+
+```bash
+create-qingmei [project-name] [options]
+
+# Examples
+create-qingmei my-app -t express-ts -p pnpm -y
+npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
+```
+
+| Option | Description |
+| :--- | :--- |
+| `-f, --framework <name>` | Framework (`nestjs`, `express`, `koa`, `fastify`, `hono`) |
+| `-l, --lang <lang>` | Language (`ts`, `js`) |
+| `-t, --template <name>` | Template shorthand (`<framework>-<lang>`, e.g. `express-ts`) |
+| `-p, --pm <name>` | Package manager (`pnpm`, `npm`, `yarn`, `bun`) |
+| `-y, --yes` | Skip confirmation prompts using defaults |
+| `--overwrite` | Empty target directory if it is not empty |
+| `--no-git` | Skip git repository initialization |
+| `--install` | Install dependencies automatically after scaffolding |
+| `--offline, --builtin` | Always use built-in templates (skip official CLI) |
+| `-h, --help` | Show help message |
+| `-v, --version` | Show CLI version |
 
 ---
 
 ## 📋 Interactive Workflow (5 Steps)
 
 ```text
-┌────────────────────────────────────────────────────────┐
-│   🌱 Qingmei Backend Scaffolding @qingmeitks/create v0.1.0 │
-│   Lightweight & Ultrafast Backend Project Generator    │
-└────────────────────────────────────────────────────────┘
+@qingmeitks/create v0.1.2
 
-[1/5] Select a backend framework
-  ❯ NestJS   (Enterprise-grade progressive Node.js framework)
-    Express  (Minimalist, flexible, classic Web framework)
-    Koa      (Next-generation onion-middleware framework)
-    Fastify  (High-performance, low-overhead Web framework)
-    Hono     (Ultrafast, multi-runtime support for Node/Bun/Deno)
+? Select a framework › - Use arrow-keys. Return to submit.
+❯   NestJS     Enterprise-grade progressive Node.js framework (TypeScript-first)
+    Express    Minimalist, flexible, classic web framework
+    Koa        Next-generation onion-middleware framework
+    Fastify    High-performance, low-overhead modern web framework
+    Hono       Ultrafast, multi-runtime support (Node.js / Bun / Deno)
 
-[2/5] Project name
-  ? Enter project name: (default: nestjs-project)
+? Project name › nestjs-project
 
-[3/5] Select language
-  ❯ TypeScript (Recommended)
+? Select language › (skipped automatically for NestJS)
+❯   TypeScript   (Recommended)
     JavaScript
 
-[4/5] Select package manager / runtime
-  ❯ pnpm
+? Select package manager / runtime ›
+❯   pnpm     (Recommended from environment)
     npm
     yarn
     bun
-    deno
 
 Project Summary:
   • Framework:        NestJS
-  • Project Name:     nestjs-project
+  • Package Name:     nestjs-project
   • Language:         TypeScript
   • Package Manager:  pnpm
   • Target Path:      /path/to/nestjs-project
@@ -84,15 +102,15 @@ Project Summary:
 
 ## 📦 Built-in Templates
 
-| Framework | TypeScript Template | JavaScript (ESM) Template | Highlights |
-| :--- | :--- | :--- | :--- |
-| **NestJS** | `templates/template-nestjs-ts` | - | 1:1 `@nestjs/cli` aligned (Native ESM + Vitest + Oxlint + TS 6.x) |
-| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | 1:1 `create-hono` aligned (NodeNext + TS 7.x + Cross-runtime) |
-| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 production starter with `tsx` hot reload / Node `--watch` |
-| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Koa 3 onion model with `@koa/router` & error handling middleware |
-| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 high performance architecture with `@fastify/cors` & logger |
+| Framework | TypeScript Template | JavaScript (ESM) Template | Source | Highlights |
+| :--- | :--- | :--- | :--- | :--- |
+| **NestJS** | `templates/template-nestjs-ts` | - | Official `@nestjs/cli` 1:1 synced | Native ESM + Vitest + Oxlint + TS 6.x |
+| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | TS: Official `create-hono` 1:1 / JS: Curated | NodeNext + TS 7.x / Modern ESM |
+| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Curated modern starter | Express 5 + `tsx`/`tsup` + `typecheck` + graceful shutdown |
+| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Curated modern starter | Koa 3 + `@koa/bodyparser` + `@koa/router` + graceful shutdown |
+| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Curated modern starter | Fastify 5 + `@fastify/cors` + `typecheck` + graceful shutdown |
 
-Each template includes a ready-to-use health check endpoint (`GET /health`) and optimized scripts.
+Express, Koa, Fastify, and Hono (JS) templates include a ready-to-use health check endpoint (`GET /health`) and graceful shutdown (`SIGINT`/`SIGTERM`). NestJS and Hono (TS) invoke their official CLIs by default and automatically fall back to synced built-in templates if unavailable or when `--offline` is passed.
 
 ---
 
@@ -107,11 +125,17 @@ npm install
 # Watch mode
 npm run dev
 
+# Typecheck
+npm run typecheck
+
 # Production build
 npm run build
 
-# Run automated end-to-end scaffolding tests for all 9 templates
+# Run build + unit tests + E2E CLI tests
 npm test
+
+# Run real template smoke tests (install + typecheck + build + HTTP probe for all 9 templates)
+npm run test:templates
 ```
 
 ### Official Template Synchronization & Maintenance
@@ -130,6 +154,12 @@ npm run sync:templates
 npm link
 create-qingmei
 ```
+
+---
+
+## 📐 Architecture & Design
+
+See [DESIGN.md](./DESIGN.md) (or [DESIGN_ZH.md](./DESIGN_ZH.md)).
 
 ---
 

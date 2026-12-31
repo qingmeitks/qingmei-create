@@ -2,7 +2,7 @@ export type FrameworkType = 'nestjs' | 'express' | 'koa' | 'fastify' | 'hono';
 
 export type LanguageType = 'ts' | 'js';
 
-export type PackageManagerType = 'pnpm' | 'npm' | 'yarn' | 'bun' | 'deno';
+export type PackageManagerType = 'pnpm' | 'npm' | 'yarn' | 'bun';
 
 export interface FrameworkOption {
   name: FrameworkType;
@@ -26,8 +26,6 @@ export interface PackageManagerOption {
   commands: {
     install: string;
     dev: (isNest?: boolean) => string;
-    build: string;
-    start: string;
   };
 }
 
@@ -37,5 +35,5 @@ export interface ProjectAnswers {
   targetDir: string;
   language: LanguageType;
   packageManager: PackageManagerType;
-  confirm: boolean;
+  shouldEmptyDir: boolean;
 }

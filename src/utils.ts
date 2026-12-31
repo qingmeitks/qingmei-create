@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import type { PackageManagerType } from './types.js';
 
 export function formatTargetDir(targetDir: string | undefined): string | undefined {
-  return targetDir?.trim().replace(/\/+$/g, '');
+  return targetDir?.trim().replace(/[/\\]+$/g, '');
 }
 
 export function isValidPackageName(projectName: string): boolean {
@@ -18,13 +18,50 @@ export function toValidPackageName(projectName: string): string {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '-')
-    .replace(/^[._]/, '')
-    .replace(/[^a-z0-9-~]+/g, '-');
+    .replace(/^[._]+/, '')
+    .replace(/[^a-z0-9-~]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function resolvePackageName(
+  targetDir: string,
+  fullTargetDir: string,
+  fallbackName: string
+): string {
+  let candidate = '';
+
+  if (targetDir === '.') {
+    candidate = toValidPackageName(path.basename(fullTargetDir));
+  } else if (isValidPackageName(targetDir)) {
+    candidate = targetDir;
+  } else if (targetDir.startsWith('@')) {
+    const parts = targetDir.split('/');
+    if (parts.length === 2 && parts[0].length > 1 && parts[1].length > 0) {
+      const scope = toValidPackageName(parts[0].slice(1));
+      const name = toValidPackageName(parts[1]);
+      if (scope && name) {
+        candidate = `@${scope}/${name}`;
+      }
+    }
+  }
+
+  if (!candidate) {
+    candidate = toValidPackageName(path.basename(fullTargetDir));
+  }
+
+  return candidate && isValidPackageName(candidate) ? candidate : fallbackName;
+}
+
+export function isFilePath(targetPath: string): boolean {
+  return fs.existsSync(targetPath) && !fs.statSync(targetPath).isDirectory();
 }
 
 export function isEmptyDir(dirPath: string): boolean {
   if (!fs.existsSync(dirPath)) {
     return true;
+  }
+  if (!fs.statSync(dirPath).isDirectory()) {
+    return false;
   }
   const files = fs.readdirSync(dirPath);
   return files.length === 0 || (files.length === 1 && files[0] === '.git');
@@ -45,6 +82,9 @@ export function emptyDir(dir: string): void {
 export function copyDir(srcDir: string, destDir: string): void {
   fs.mkdirSync(destDir, { recursive: true });
   for (const file of fs.readdirSync(srcDir)) {
+    if (file === '.git') {
+      continue;
+    }
     const srcFile = path.resolve(srcDir, file);
     const destFile = path.resolve(
       destDir,
@@ -65,10 +105,22 @@ export function pkgFromUserAgent(
   if (!userAgent) return undefined;
   const pkgSpec = userAgent.split(' ')[0];
   const pkgName = pkgSpec.split('/')[0];
-  if (['pnpm', 'npm', 'yarn', 'bun', 'deno'].includes(pkgName)) {
+  if (['pnpm', 'npm', 'yarn', 'bun'].includes(pkgName)) {
     return pkgName as PackageManagerType;
   }
   return undefined;
+}
+
+export function runInstall(
+  packageManager: PackageManagerType,
+  targetDir: string
+): boolean {
+  const result = spawnSync(packageManager, ['install'], {
+    cwd: targetDir,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+  return !result.error && result.status === 0;
 }
 
 /**

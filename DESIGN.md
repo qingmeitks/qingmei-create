@@ -1,38 +1,40 @@
-# @qingmeitks/create 架构设计文档 (Design Document)
+# @qingmeitks/create Architecture & Design Document
 
-> **版本**：v0.1.0  
-> **定位**：轻量、极速的聚合后端项目脚手架  
-> **包名**：`@qingmeitks/create`  
-> **推荐命令**：`npm create @qingmeitks` / `pnpm create @qingmeitks` / `bun create @qingmeitks`  
-> **二进制命令**：`create-qingmei`
+**English** | [简体中文](./DESIGN_ZH.md)
 
----
-
-## 1. 核心设计理念与技术规范
-
-本项目按照工业级标准构建，具备以下核心特性：
-
-1. **秒级创建 (Zero-Latency Scaffolding)**：
-   - 采用 **内置模板模式 (Bundled Templates)**，无需在创建时联网从 Git 仓库拉取，耗时小于 0.05 秒，天然支持离线与内网隔离环境。
-2. **极简轻量 (Minimalist & Zero Bloat)**：
-   - 核心仅依赖 `kolorist`（轻量着色）与 `prompts`（交互式终端），零冗余重度依赖，构建后单文件体积 < 100KB。
-3. **用户端更新机制与启动即时版本检测 (Instant Version Check On Startup)**：
-   - **非全局安装用户**（使用 `npm create @qingmeitks`）：npm 会在临时沙箱中自动拉取 npm 最新版本，模板更新完全无感；
-   - **全局安装用户**（使用全局 `create-qingmei` 命令）：脚手架**在启动的第一时间（Banner 区域）直接检测并高亮提示新版本信息**，引导用户更新全局包。
-4. **统一命名空间与零命令冲突 (Brand Consistency & No Conflict)**：
-   - 归属于 `@qingmeitks` 官方组织命名空间，与团队已有的 `@qingmeitks/cli` 协同一致；
-   - 脚手架二进制命名为主命令 `create-qingmei`，与 `@qingmeitks/cli` 的 `qingmei` 二进制完全物理隔离，绝不产生命令冲突。
+> **Version**: v0.1.2  
+> **Positioning**: Lightweight, ultrafast aggregation scaffolding CLI for backend projects  
+> **Package Name**: `@qingmeitks/create`  
+> **Recommended Commands**: `npm create @qingmeitks` / `pnpm create @qingmeitks` / `bun create @qingmeitks`  
+> **Binary**: `create-qingmei`
 
 ---
 
-## 2. 命令规范与生态映射机制
+## 1. Core Design Principles & Technical Specifications
 
-### 2.1 用户端标准调用方式
+This project is built with production-grade conventions around four core principles:
 
-各大主流包管理器均原生支持 `@scope` 别名映射：
+1. **Official-First with Offline Fallback**:
+   - Templates with maintained modern official CLIs (`nestjs-ts`, `hono-ts`) invoke the upstream CLI online by default for real-time parity. When offline, if the official CLI fails, or when `--offline` / `--builtin` is passed, the CLI seamlessly falls back to synced built-in templates. The other 7 templates use curated built-in starters for instant scaffolding.
+2. **Minimalist & Zero Bloat**:
+   - Only two lightweight runtime dependencies (`kolorist` for terminal colors and `prompts` for interactive flows). Single bundled CLI entrypoint remains well under 100 KB.
+3. **Non-Blocking Update Notifier with Smart Upgrade Commands**:
+   - **Ephemeral runs** (`npm create` / `pnpm create` / `yarn create` / `bun create` / `npx` / `dlx`): automatically detects the invocation context and suggests `<pm> create @qingmeitks@latest`.
+   - **Global installs** (`create-qingmei`): synchronously reads a local cache on startup (24-hour TTL, zero network blocking), displays a rounded update box with the package-manager-specific global upgrade command (`npm i -g` / `pnpm add -g` / `yarn global add` / `bun add -g`), and spawns a detached background worker (`update-worker.ts`) only after a 6-hour cooldown. Can be disabled via `CI` or `NO_UPDATE_NOTIFIER`.
+4. **Unified Namespace & Zero Binary Conflict**:
+   - Published under the official `@qingmeitks` scope alongside `@qingmeitks/cli`.
+   - Registered binary is `create-qingmei`, fully isolated from `@qingmeitks/cli`'s `qingmei` binary.
+
+---
+
+## 2. Command Conventions, Ecosystem Mapping & CLI Options
+
+### 2.1 Standard User Commands
+
+All major package managers natively support `@scope` create aliases:
 
 ```bash
-# npm (官方推荐，即用即走)
+# npm (Recommended)
 npm create @qingmeitks
 
 # pnpm
@@ -43,12 +45,9 @@ yarn create @qingmeitks
 
 # bun
 bun create @qingmeitks
-
-# deno
-deno run -A npm:@qingmeitks/create
 ```
 
-### 2.2 二进制字段声明
+### 2.2 Binary Declaration
 
 ```json
 {
@@ -59,181 +58,226 @@ deno run -A npm:@qingmeitks/create
 }
 ```
 
-- 当全局安装时，用户可使用 `create-qingmei` 直接调起脚手架。
-- 当使用 `npm create @qingmeitks` 时，npm 自动寻找并执行 bin `create-qingmei` 或 `@qingmeitks/create`。
+- When installed globally, invoke directly via `create-qingmei`.
+- When invoked via `npm create @qingmeitks`, npm resolves and runs the `create-qingmei` binary.
 
-### 2.3 npm 底层映射原理解析
+### 2.3 How `npm create` Maps Internally
 
 ```mermaid
 flowchart LR
-    A["用户执行: npm create @qingmeitks"] --> B["npm 自动映射为: npx @qingmeitks/create"]
-    B --> C["从 npm registry 获取最新 @qingmeitks/create 包"]
-    C --> D["在隔离沙箱中执行 bin: create-qingmei"]
-    D --> E["启动即时版本检测、5 步交互问答与本地模板拷贝"]
+    A["User runs: npm create @qingmeitks"] --> B["npm maps to: npx @qingmeitks/create"]
+    B --> C["Fetch latest @qingmeitks/create from registry"]
+    C --> D["Run bin create-qingmei in isolated sandbox"]
+    D --> E["Cache check, arg parsing / prompts, official-first or built-in scaffolding"]
 ```
+
+### 2.4 CLI Arguments & Non-Interactive Mode
+
+Command-line arguments are parsed by the zero-dependency module `src/cli.ts` (supports `--flag value`, `--flag=value`, and the `--` positional terminator):
+
+| Option | Description |
+| :--- | :--- |
+| `[project-name]` | Target directory / project name (supports relative paths, `.`, and `@scope/name`) |
+| `-f, --framework <name>` | Framework (`nestjs`, `express`, `koa`, `fastify`, `hono`) |
+| `-l, --lang <lang>` | Language (`ts`, `js`) |
+| `-t, --template <name>` | Template shorthand (`<framework>-<lang>`, e.g. `express-ts`) |
+| `-p, --pm <name>` | Package manager (`pnpm`, `npm`, `yarn`, `bun`) |
+| `-y, --yes` | Skip confirmation prompts using defaults (still refuses non-empty dirs without `--overwrite`) |
+| `--overwrite` | Empty target directory if it is not empty |
+| `--no-git` | Skip `git init` initialization |
+| `--install` | Install dependencies automatically after scaffolding |
+| `--offline, --builtin` | Always use built-in templates (skip official CLI) |
+| `-h, --help` | Show help message |
+| `-v, --version` | Show CLI version |
 
 ---
 
-## 3. 终端启动界面与 5 步交互式流程设计规范
+## 3. Startup Interface & 5-Step Interactive Workflow
 
-### 3.1 启动 Banner 与新版本即时提示效果
+### 3.1 Startup Header & Smart Update Notification Box
 
-脚手架在启动时，会率先展示欢迎标头；若检测到本地版本落后于 npm registry 最新版，**直接在问答开始前置顶显示醒目提示**：
+The CLI prints a clean single-line header at startup. When a newer version exists in the local cache (and neither `CI` nor `NO_UPDATE_NOTIFIER` is set), a rounded update box is rendered **before any prompts**, adapting the suggested command to the detected package manager and invocation mode (global install vs ephemeral `create`/`npx`/`dlx`):
 
 ```text
-┌────────────────────────────────────────────────────────┐
-│   🌱 青袂后端项目脚手架 @qingmeitks/create v0.1.0        │
-│   轻量、极速的 Node.js / Runtime 后端脚手架生成器        │
-└────────────────────────────────────────────────────────┘
-⚠️  发现新版本 @qingmeitks/create v0.2.0 (当前版本: v0.1.0)
-👉  全局更新命令: npm i -g @qingmeitks/create 或使用 npm create @qingmeitks@latest
-──────────────────────────────────────────────────────────
+@qingmeitks/create v0.1.2
+
+╭──────────────────────────────────╮
+│  Update available! 0.1.2 → 0.2.0 │
+│  Run: npm i -g @qingmeitks/create│
+╰──────────────────────────────────╯
 ```
+
+(When invoked ephemerally via `pnpm create` / `npm create`, it suggests `pnpm create @qingmeitks@latest` / `npm create @qingmeitks@latest`.)
 
 ---
 
-### 3.2 5 步交互流程 (Interactive 5 Steps)
+### 3.2 Interactive 5-Step Flow
 
 ```mermaid
 flowchart TD
-    Start([启动脚手架]) --> CheckVer[启动检测版本 & 打印 Banner 提示]
-    CheckVer --> Step1[第一步: 选择后端框架]
-    Step1 --> Step2[第二步: 输入项目名称]
-    Step2 --> CheckDir{检测目标目录是否非空?}
-    CheckDir -- 是 --> ConfirmOverwrite[提示: 清空目录继续 / 取消操作]
-    ConfirmOverwrite -- 清空继续 --> Step3[第三步: 选择开发语言]
-    ConfirmOverwrite -- 取消 --> Abort([退出流程])
-    CheckDir -- 否 --> Step3
-    Step3 --> Step4[第四步: 选择包管理器/运行时]
-    Step4 --> Step5[第五步: 确认创建清单]
-    Step5 -- 确认 Y --> Exec[拷贝模板 & 动态修改 package.json]
-    Step5 -- 取消 n --> Abort
-    Exec --> Done([输出启动引导命令])
+    Start([Start CLI]) --> CheckVer[Read update cache & spawn worker if stale]
+    CheckVer --> Step1[Step 1: Select framework]
+    Step1 --> Step2[Step 2: Enter project name]
+    Step2 --> CheckDir{Target directory non-empty?}
+    CheckDir -- Yes --> ConfirmOverwrite[Default Cancel / Empty dir / Ignore existing]
+    ConfirmOverwrite -- Cancel --> Abort([Exit])
+    ConfirmOverwrite -- Empty or Ignore --> Step3[Step 3: Select language]
+    CheckDir -- No --> Step3
+    Step3 --> Step4[Step 4: Select package manager]
+    Step4 --> Step5[Step 5: Confirm summary]
+    Step5 -- Confirm Y --> Route{Official CLI & not --offline?}
+    Route -- Yes --> Official[Run official CLI]
+    Official -- Success --> Done([Done])
+    Official -- Failure --> Fallback{Confirm / auto fallback?}
+    Fallback -- No --> Abort
+    Fallback -- Yes --> Exec[Verify template -> Clean partial/empty -> Copy & rewrite package.json]
+    Route -- No --> Exec
+    Step5 -- Cancel n --> Abort
+    Exec --> Install[Optional git init & interactive/auto install]
+    Install --> Done2([Print next steps])
 ```
 
-#### [1/5] 选择后端框架 (Select Framework)
-提供 5 款主流的 Node.js / Runtime 后端框架，带有色彩高亮与简明描述：
-- 🟢 **NestJS**：企业级渐进式 Node.js 架构（TypeScript 优先）
-- 🟡 **Express**：极简、灵活、生态最繁荣的经典框架
-- 🔵 **Koa**：基于 async/await 的洋葱圈模型框架
-- 🔴 **Fastify**：高性能、低开销的现代化 Web 框架
-- 🟠 **Hono**：超快、跨运行时支持（Node.js / Bun / Deno）
+#### [1/5] Select Framework
+Five backend frameworks with color highlights and concise descriptions:
+- 🟢 **NestJS**: Enterprise-grade progressive Node.js framework (TypeScript-first)
+- 🟡 **Express**: Minimalist, flexible, classic web framework
+- 🔵 **Koa**: Next-generation onion-middleware framework
+- 🔴 **Fastify**: High-performance, low-overhead modern web framework
+- 🟠 **Hono**: Ultrafast, multi-runtime support (Node.js / Bun / Deno)
 
-#### [2/5] 项目名称 (Project Name)
-- **动态默认值**：依据第一步所选框架，自动提供默认值（例如选 NestJS 则默认为 `nestjs-project`，选 Express 则默认为 `express-project`）。
-- **校验逻辑**：
-  - 支持相对路径与绝对路径；
-  - 自动将大写字母与空格转化为符合 npm 规范的 package name（如 `My Project` -> `my-project`）；
-  - 若目标目录已存在且包含文件，弹出二次确认：`目标目录非空，是否清空后继续？`。
+#### [2/5] Project Name
+- **Dynamic default**: Adapts to the chosen framework (e.g., `nestjs-project`, `express-project`).
+- **Validation**:
+  - Supports relative paths, absolute paths, `.` (current directory), and scoped names (`@org/api`).
+  - `resolvePackageName` derives and sanitizes a valid npm package name (basename for `.` or nested paths, invalid chars replaced with `-`, falling back to framework default).
+  - Rejects paths that already exist as regular files.
+  - For non-empty directories, offers `Cancel` (safe default), `Empty directory and continue`, and `Ignore files and continue`. Selecting clear only sets `shouldEmptyDir`; actual clearing is **deferred until after final confirmation and template verification**.
 
-#### [3/5] 开发语言 (Select Language)
-- **TypeScript**（推荐，预配置 tsconfig 与热更新）
-- **JavaScript**（原生 ESM 模式）
+#### [3/5] Select Language
+- **TypeScript** (Recommended, preconfigured with `tsconfig.json` and hot reload)
+- **JavaScript** (Native ESM)
+- Automatically skipped for single-language frameworks (e.g., NestJS).
 
-#### [4/5] 包管理器 / 运行时 (Select Package Manager / Runtime)
+#### [4/5] Select Package Manager / Runtime
 - **pnpm**
 - **npm**
 - **yarn**
 - **bun**
-- **deno**
 
-#### [5/5] 确认创建 (Confirm Creation)
-在终端以结构化卡片展示用户的全部选择：
+#### [5/5] Confirm Creation
+Displays the full summary before scaffolding (with optional `Source`, `Target Action`, `Git Init`, and `Auto Install` lines; in interactive mode after built-in scaffolding, also prompts whether to install dependencies now):
 ```text
-┌───────────────────────── 创建清单 ─────────────────────────┐
-│  • 目标框架:  NestJS                                      │
-│  • 项目名称:  nestjs-project                              │
-│  • 开发语言:  TypeScript                                  │
-│  • 包管理器:  pnpm                                        │
-│  • 生成路径:  /path/to/nestjs-project                     │
-└───────────────────────────────────────────────────────────┘
-? 确认创建项目? (Y/n)
+Project Summary:
+  • Framework:        NestJS
+  • Package Name:     nestjs-project
+  • Language:         TypeScript
+  • Package Manager:  pnpm
+  • Target Path:      /path/to/nestjs-project
+  • Source:           Official CLI (auto-fallback to built-in if unavailable)
+
+? Ready to scaffold project? (Y/n)
 ```
 
 ---
 
-## 4. 模板库工程架构 (`templates/`)
+## 4. Template Architecture (`templates/`)
 
-共提供 **9 套开箱即用标准模板**：
+Nine ready-to-use templates are bundled:
 
 ```
 templates/
-├── template-nestjs-ts/       # NestJS + TypeScript (包含 Module / Controller / Service)
-├── template-express-ts/      # Express + TypeScript (预置 tsx 实时热重载)
-├── template-express-js/      # Express + ESM JavaScript
-├── template-koa-ts/          # Koa + TypeScript (集成 @koa/router 与统一错误中间件)
-├── template-koa-js/          # Koa + ESM JavaScript
-├── template-fastify-ts/      # Fastify + TypeScript (预置 tsx 实时热更与插件注册)
-├── template-fastify-js/      # Fastify + ESM JavaScript
-├── template-hono-ts/         # Hono + TypeScript (集成 @hono/node-server，适配 Bun/Deno)
-└── template-hono-js/         # Hono + ESM JavaScript
+├── template-nestjs-ts/       # NestJS + TypeScript (1:1 @nestjs/cli synced, ESM + Vitest + Oxlint)
+├── template-hono-ts/         # Hono + TypeScript (1:1 create-hono synced, NodeNext)
+├── template-hono-js/         # Hono + ESM JavaScript (curated starter, /health + graceful shutdown)
+├── template-express-ts/      # Express + TypeScript (curated starter, tsx/tsup + typecheck + graceful shutdown)
+├── template-express-js/      # Express + ESM JavaScript (curated starter, /health + graceful shutdown)
+├── template-koa-ts/          # Koa + TypeScript (curated starter, @koa/bodyparser + @koa/router + typecheck + graceful shutdown)
+├── template-koa-js/          # Koa + ESM JavaScript (curated starter, @koa/bodyparser + @koa/router + graceful shutdown)
+├── template-fastify-ts/      # Fastify + TypeScript (curated starter, tsx/tsup + typecheck + graceful shutdown)
+└── template-fastify-js/      # Fastify + ESM JavaScript (curated starter, /health + graceful shutdown)
 ```
 
-### 4.1 模板关键处理机制
+### 4.1 Template Processing Mechanics
 
-1. **`_gitignore` 文件自动转名**：
-   - npm 发布机制会自动将 `.gitignore` 过滤或重命名为 `.npmignore`。
-   - 脚手架模板中一律存储为 `_gitignore`，在文件复制至目标项目目录时，自动重命名为 `.gitignore`。
-2. **`package.json` 动态覆写**：
-   - 提取目标模板的 `package.json`；
-   - 动态修改 `name` 为用户输入的项目名；
-   - 重置 `version` 为 `0.1.0`，清空模板内部可能存在的私有发布标记。
+1. **`_gitignore` renaming**:
+   - Because npm strips or renames `.gitignore` to `.npmignore` during publishing, templates store the file as `_gitignore` and rename it back to `.gitignore` when copying.
+2. **`package.json` rewriting**:
+   - Rewrites `name` to the resolved valid package name and resets `version` to `0.1.0`.
 
 ---
 
-## 5. 项目源码目录与核心模块划分
+## 5. Repository Structure & Core Modules
 
 ```
 qingmei-create/
-├── package.json              # 脚手架包元数据 (包名 @qingmeitks/create, bin: create-qingmei)
-├── tsconfig.json             # TypeScript 构建配置
-├── tsup.config.ts            # tsup 单文件打包配置 (保留 shebang)
-├── README.md                 # 脚手架说明文档
-├── DESIGN.md                 # 本设计规范文档
+├── package.json              # Package metadata (@qingmeitks/create, bin: create-qingmei)
+├── tsconfig.json             # TypeScript compiler configuration
+├── tsup.config.ts            # tsup build config (shebang + injected pkg metadata, separate worker entry)
+├── README.md                 # English documentation
+├── README_ZH.md              # Simplified Chinese documentation
+├── DESIGN.md                 # English architecture & design document
+├── DESIGN_ZH.md              # Simplified Chinese architecture & design document
 ├── src/
-│   ├── index.ts              # CLI 主入口 (启动版本检测、串联 5 步问答、流程中断捕获与结果呈现)
-│   ├── checkUpdate.ts        # 启动即时版本检测模块 (轻量、带超时，不阻塞正常执行)
-│   ├── types.ts              # 核心数据结构接口定义
-│   ├── config.ts             # 框架列表、颜色定义、默认值与包管理器映射表
-│   ├── prompts.ts            # 交互式问答封装与目录冲突检测
-│   └── utils.ts              # 递归文件拷贝、_gitignore 转换、package.json 动态改写
-└── templates/                # 9 套开箱即用后端工程模板
+│   ├── index.ts              # CLI entry (update cache, arg parsing, official-first routing, scaffolding)
+│   ├── cli.ts                # Zero-dependency CLI argument parser and help formatter
+│   ├── official.ts           # Official CLI proxy (nestjs-ts / hono-ts invocation & flag mapping)
+│   ├── checkUpdate.ts        # Update cache reader, SemVer comparator, smart upgrade command, worker scheduler
+│   ├── update-worker.ts      # Detached background update checker (dual-registry race, 5s timeout, atomic write)
+│   ├── types.ts              # Core TypeScript interfaces
+│   ├── config.ts             # Frameworks, languages, colors, and package manager command matrix
+│   ├── prompts.ts            # Interactive prompts, file/dir conflict handling, fallback confirmation
+│   └── utils.ts              # Path/name normalization, dir checks/clearing, copyDir, git init, dependency install
+├── scripts/
+│   ├── sync-templates.mjs    # Full 9-template sync (official CLI --skip-git + local blueprints + test verification)
+│   ├── update-blueprints.mjs # Concurrent SemVer-safe blueprint dependency updater (major-locked by default, --major opt-in)
+│   ├── test-scaffold.mjs     # Real CLI E2E tests (9 templates + safety/edge cases)
+│   └── test-templates.mjs    # Real template smoke tests (install + typecheck + build + HTTP probe)
+├── tests/
+│   └── unit.test.mjs         # Zero-dependency node:test unit test suite
+├── .github/workflows/
+│   ├── ci.yml                # Multi-Node CI (typecheck + build + unit + e2e + pack)
+│   └── sync-templates.yml    # Weekly template drift detection, smoke testing, and auto-PR workflow
+└── templates/                # 9 bundled backend project templates
 ```
 
 ---
 
-## 6. 生成后启动指引矩阵
+## 6. Post-Scaffold Startup Command Matrix
 
-创建完成后，脚手架会根据第四步选择的包管理器输出高亮启动指引：
+After scaffolding a built-in template, the CLI prints highlighted next steps tailored to the selected package manager:
 
-| 包管理器 | 依赖安装命令 | 开发启动命令 | 生产构建命令 | 生产运行命令 |
-| :--- | :--- | :--- | :--- | :--- |
-| **pnpm** | `pnpm install` | `pnpm run dev` | `pnpm run build` | `pnpm run start` |
-| **npm** | `npm install` | `npm run dev` | `npm run build` | `npm run start` |
-| **yarn** | `yarn install` | `yarn dev` | `yarn build` | `yarn start` |
-| **bun** | `bun install` | `bun dev` | `bun run build` | `bun run start` |
-| **deno** | `deno install` | `deno task dev` | `deno task build` | `deno task start` |
-
----
-
-## 7. 异常处理与边界防御
-
-1. **版本检测超时控制**：
-   - 版本检测设置 1.5 秒超时或异步并发；若用户处于离线或网络受限环境，静默跳过版本检查，不卡顿 CLI 交互。
-2. **用户强制退出 (Ctrl + C)**：
-   - 捕获 `prompts` 的取消信号，友好输出 `✖ 操作已取消` 并以状态码 0 退出。
-3. **非法项目名与目录冲突**：
-   - 自动格式化项目名，并在目标目录非空时提供清空确认选项。
+| Package Manager | Install Command | Dev Command (Default) | Dev Command (NestJS) |
+| :--- | :--- | :--- | :--- |
+| **pnpm** | `pnpm install` | `pnpm run dev` | `pnpm run start:dev` |
+| **npm** | `npm install` | `npm run dev` | `npm run start:dev` |
+| **yarn** | `yarn install` | `yarn dev` | `yarn start:dev` |
+| **bun** | `bun install` | `bun dev` | `bun run start:dev` |
 
 ---
 
-## 8. 模板更新与维护工作流
+## 7. Error Handling & Edge-Case Defense
+
+1. **Non-blocking update check & opt-out flags**:
+   - Startup only reads the local cache synchronously (supporting `XDG_CACHE_HOME` and Windows `LOCALAPPDATA`) with zero network blocking.
+   - The detached worker races npmjs and npmmirror via `Promise.any` (5s timeout, aborts remaining request upon first success) and writes atomically via temp file + `renameSync`.
+   - Skips spawning the worker if checked within the last 6 hours; completely disables checks and notifications when `CI` or `NO_UPDATE_NOTIFIER` is truthy (and not `'0'` / `'false'`).
+2. **User cancellation (Ctrl + C)**:
+   - Catches `prompts` cancellation signals, prints `✖ Operation cancelled`, and exits cleanly with code `0`.
+3. **Invalid paths, file conflicts & safe clearing**:
+   - Rejects target paths that already exist as regular files.
+   - Defaults non-empty directory conflicts to `Cancel`, and defers `emptyDir` until after final confirmation and template validation so mid-flow cancellations never destroy existing files.
+
+---
+
+## 8. Template Sync & Release Maintenance Workflow
+
+- **Automated**: `.github/workflows/sync-templates.yml` runs every Monday at `02:00 UTC` via `node scripts/sync-templates.mjs`. If `templates/` or `scripts/templates/` changed, it runs `npm run test:templates` (real install, typecheck, build, and HTTP probe) and opens or updates a PR targeting `dev`.
+- **Manual maintenance & release**:
 
 ```mermaid
 flowchart LR
-    A[修改 templates/ 某个模板代码] --> B[本地运行验证]
-    B --> C[升级 package.json 版本号 patch]
-    C --> D[执行 pnpm run build 打包]
-    D --> E[执行 npm publish --access public]
-    E --> F[全网用户即时生效，全局安装用户启动时直接看到升级提示]
+    A[npm run sync:templates] --> B[npm run test:templates]
+    B --> C[Bump package.json version & update CHANGELOG]
+    C --> D[npm run typecheck && npm run build && npm test]
+    D --> E[npm publish --access public]
 ```

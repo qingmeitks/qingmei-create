@@ -21,6 +21,7 @@ lerna-debug.log*
 coverage/
 *.lcov
 test_output/
+.test-dist/
 
 # OS Files
 .DS_Store
@@ -44,6 +45,7 @@ Thumbs.db
 
 # Temporary / Scratch
 scratch/
+.sync_temp/
 
 # Local pnpm files
 pnpm-workspace.yaml

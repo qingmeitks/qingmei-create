@@ -1,4 +1,9 @@
+import fs from 'node:fs';
 import { defineConfig } from 'tsup';
+
+const pkg = JSON.parse(
+  fs.readFileSync(new URL('./package.json', import.meta.url), 'utf-8')
+) as { name: string; version: string };
 
 export default defineConfig([
   {
@@ -9,6 +14,10 @@ export default defineConfig([
     clean: true,
     dts: false,
     sourcemap: false,
+    define: {
+      __PKG_NAME__: JSON.stringify(pkg.name),
+      __PKG_VERSION__: JSON.stringify(pkg.version),
+    },
     banner: {
       js: '#!/usr/bin/env node',
     },
