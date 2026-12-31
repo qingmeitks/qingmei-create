@@ -1,6 +1,6 @@
 import Koa from 'koa';
 import Router from '@koa/router';
-import bodyParser from 'koa-bodyparser';
+import { bodyParser } from '@koa/bodyparser';
 import cors from '@koa/cors';
 
 const app = new Koa();
@@ -43,6 +43,15 @@ router.get('/health', (ctx) => {
 
 app.use(router.routes()).use(router.allowedMethods());
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`🚀 Koa server running on: http://localhost:${port}`);
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    console.log(`\nReceived ${signal}, shutting down gracefully...`);
+    server.close(() => {
+      process.exit(0);
+    });
+  });
+}

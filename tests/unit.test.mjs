@@ -20,6 +20,7 @@ let utils;
 let cli;
 let checkUpdate;
 let config;
+let official;
 
 before(async () => {
   fs.rmSync(testDistDir, { recursive: true, force: true });
@@ -35,6 +36,9 @@ before(async () => {
     pathToFileURL(path.join(testDistDir, 'checkUpdate.js')).href
   );
   config = await import(pathToFileURL(path.join(testDistDir, 'config.js')).href);
+  official = await import(
+    pathToFileURL(path.join(testDistDir, 'official.js')).href
+  );
 });
 
 after(() => {
@@ -208,6 +212,7 @@ describe('cli', () => {
         overwrite: false,
         noGit: false,
         install: false,
+        offline: false,
         help: false,
         version: false,
       }
@@ -231,10 +236,14 @@ describe('cli', () => {
         overwrite: true,
         noGit: true,
         install: true,
+        offline: false,
         help: false,
         version: false,
       }
     );
+
+    assert.equal(cli.parseCliArgs(['-f', 'nestjs', '--offline']).offline, true);
+    assert.equal(cli.parseCliArgs(['-t', 'express-ts', '--builtin']).offline, true);
 
     assert.equal(cli.parseCliArgs(['-h']).help, true);
     assert.equal(cli.parseCliArgs(['--help', '--invalid']).help, true);
@@ -280,6 +289,8 @@ describe('cli', () => {
       '--overwrite',
       '--no-git',
       '--install',
+      '--offline',
+      '--builtin',
       '--help',
       '--version',
     ]) {
@@ -526,6 +537,107 @@ describe('update-blueprints', () => {
         { allowMajor: true }
       ),
       '6.0.0'
+    );
+  });
+});
+
+describe('official', () => {
+  it('isOfficialSupported returns true only for nestjs-ts and hono-ts', () => {
+    assert.equal(official.isOfficialSupported('nestjs', 'ts'), true);
+    assert.equal(official.isOfficialSupported('hono', 'ts'), true);
+    assert.equal(official.isOfficialSupported('hono', 'js'), false);
+    assert.equal(official.isOfficialSupported('express', 'ts'), false);
+    assert.equal(official.isOfficialSupported('koa', 'ts'), false);
+    assert.equal(official.isOfficialSupported('fastify', 'ts'), false);
+  });
+
+  it('buildOfficialCommand builds NestJS and Hono CLI invocations cleanly', () => {
+    const nestPnpm = official.buildOfficialCommand({
+      framework: 'nestjs',
+      language: 'ts',
+      targetDir: 'apps/my-nest',
+      projectName: 'my-nest',
+      packageManager: 'pnpm',
+      noGit: true,
+      install: false,
+      yes: true,
+    });
+    assert.equal(nestPnpm.command, 'npx');
+    assert.deepEqual(nestPnpm.args, [
+      '--yes',
+      '@nestjs/cli',
+      'new',
+      'my-nest',
+      '--directory',
+      'apps/my-nest',
+      '--package-manager',
+      'pnpm',
+      '--skip-git',
+      '--skip-install',
+    ]);
+    assert.equal(nestPnpm.note, undefined);
+
+    const nestBun = official.buildOfficialCommand({
+      framework: 'nestjs',
+      language: 'ts',
+      targetDir: 'my-nest',
+      projectName: 'my-nest',
+      packageManager: 'bun',
+      noGit: false,
+      install: true,
+      yes: false,
+    });
+    assert.ok(nestBun.args.includes('npm'));
+    assert.ok(!nestBun.args.includes('--skip-git'));
+    assert.ok(!nestBun.args.includes('--skip-install'));
+    assert.ok(nestBun.note && nestBun.note.includes('bun'));
+
+    const honoNonInteractive = official.buildOfficialCommand({
+      framework: 'hono',
+      language: 'ts',
+      targetDir: 'my-hono',
+      projectName: 'my-hono',
+      packageManager: 'yarn',
+      noGit: false,
+      install: false,
+      yes: true,
+    });
+    assert.equal(honoNonInteractive.command, 'npx');
+    assert.deepEqual(honoNonInteractive.args, [
+      '--yes',
+      'create-hono',
+      'my-hono',
+      '--template',
+      'nodejs',
+      '--pm',
+      'yarn',
+    ]);
+    assert.equal(honoNonInteractive.stdinInput, 'n\n');
+
+    const honoInstall = official.buildOfficialCommand({
+      framework: 'hono',
+      language: 'ts',
+      targetDir: 'my-hono',
+      projectName: 'my-hono',
+      packageManager: 'pnpm',
+      noGit: false,
+      install: true,
+      yes: true,
+    });
+    assert.ok(honoInstall.args.includes('--install'));
+    assert.equal(honoInstall.stdinInput, undefined);
+
+    assert.throws(() =>
+      official.buildOfficialCommand({
+        framework: 'express',
+        language: 'ts',
+        targetDir: 'my-express',
+        projectName: 'my-express',
+        packageManager: 'npm',
+        noGit: true,
+        install: false,
+        yes: true,
+      })
     );
   });
 });

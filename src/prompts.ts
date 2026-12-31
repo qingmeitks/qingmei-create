@@ -14,6 +14,7 @@ import {
   LANGUAGES,
   PACKAGE_MANAGERS,
 } from './config.js';
+import { isOfficialSupported } from './official.js';
 import type {
   LanguageType,
   PackageManagerType,
@@ -32,6 +33,7 @@ const DEFAULT_CLI_OPTIONS: CliOptions = {
   overwrite: false,
   noGit: false,
   install: false,
+  offline: false,
   help: false,
   version: false,
 };
@@ -245,6 +247,11 @@ export async function promptProjectSetup(
       console.log(`  • Language:         ${selectedLangObj.color(selectedLangObj.displayName)}`);
       console.log(`  • Package Manager:  ${selectedPmObj.color(selectedPmObj.displayName)}`);
       console.log(`  • Target Path:      ${dim(fullTargetDir)}`);
+      if (!options.offline && isOfficialSupported(selectedFramework.name, language)) {
+        console.log(`  • Source:           ${cyan('Official CLI (auto-fallback to built-in if unavailable)')}`);
+      } else if (options.offline && isOfficialSupported(selectedFramework.name, language)) {
+        console.log(`  • Source:           ${dim('Built-in template (--offline)')}`);
+      }
       if (shouldEmptyDir) {
         console.log(`  • Target Action:    ${red('Empty existing directory before scaffolding')}`);
       }
@@ -305,4 +312,23 @@ export async function promptInstallDependencies(
   );
   if (cancelled) return false;
   return Boolean(res.install);
+}
+
+export async function promptFallbackToBuiltin(): Promise<boolean> {
+  let cancelled = false;
+  const res = await prompts(
+    {
+      type: 'confirm',
+      name: 'fallback',
+      message: 'Official CLI failed or unreachable. Fall back to the built-in template?',
+      initial: true,
+    },
+    {
+      onCancel: () => {
+        cancelled = true;
+      },
+    }
+  );
+  if (cancelled) return false;
+  return Boolean(res.fallback);
 }

@@ -15,6 +15,7 @@ export interface CliOptions {
   overwrite: boolean;
   noGit: boolean;
   install: boolean;
+  offline: boolean;
   help: boolean;
   version: boolean;
 }
@@ -94,6 +95,7 @@ export function parseCliArgs(argv: string[]): CliOptions {
     overwrite: false,
     noGit: false,
     install: false,
+    offline: false,
     help: false,
     version: false,
   };
@@ -171,6 +173,11 @@ export function parseCliArgs(argv: string[]): CliOptions {
 
     if (token === '--install') {
       options.install = true;
+      continue;
+    }
+
+    if (token === '--offline' || token === '--builtin') {
+      options.offline = true;
       continue;
     }
 
@@ -279,6 +286,7 @@ export function formatHelp(pkgName: string, version: string): string {
     `  ${cyan('--overwrite')}              Empty target directory if it is not empty`,
     `  ${cyan('--no-git')}                 Skip git repository initialization`,
     `  ${cyan('--install')}                Install dependencies after scaffolding`,
+    `  ${cyan('--offline, --builtin')}     Always use built-in templates (skip official CLI)`,
     `  ${cyan('-h, --help')}               Show this help message`,
     `  ${cyan('-v, --version')}            Show CLI version`,
     '',

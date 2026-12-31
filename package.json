@@ -38,6 +38,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test tests/unit.test.mjs",
     "test:e2e": "node scripts/test-scaffold.mjs",
+    "test:templates": "node scripts/test-templates.mjs",
     "test": "npm run build && npm run test:unit && npm run test:e2e",
     "sync:blueprints": "node scripts/update-blueprints.mjs",
     "sync:templates": "node scripts/sync-templates.mjs",

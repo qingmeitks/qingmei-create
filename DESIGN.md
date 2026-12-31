@@ -12,8 +12,8 @@
 
 本项目按照工业级标准构建，具备以下核心特性：
 
-1. **秒级创建 (Zero-Latency Scaffolding)**：
-   - 采用 **内置模板模式 (Bundled Templates)**，无需在创建时联网从 Git 仓库拉取，耗时小于 0.05 秒，天然支持离线与内网隔离环境。
+1. **官方优先与离线兜底 (Official-First + Built-in Fallback)**：
+   - 对具备独立现代官方脚手架的模板（`nestjs-ts`、`hono-ts`）默认在线调用官方 CLI，确保实时一致；当网络受限、官方 CLI 失败或用户显式传入 `--offline` / `--builtin` 时，回退至同步维护的内置模板，兼顾一致性与离线可用性；其余 7 套直接采用精选内置模板（毫秒级创建）。
 2. **极简轻量 (Minimalist & Zero Bloat)**：
    - 核心仅依赖 `kolorist`（轻量着色）与 `prompts`（交互式终端），零冗余重度依赖，构建后单文件体积 < 100KB。
 3. **用户端更新机制与缓存 + 后台 Worker 检测 (Non-blocking Update Notifier)**：
@@ -188,13 +188,15 @@ qingmei-create/
 ├── README.md                 # 脚手架说明文档
 ├── DESIGN.md                 # 本设计规范文档
 ├── src/
-│   ├── index.ts              # CLI 主入口 (读取缓存并拉起 worker、串联 5 步问答、延迟清空与模板拷贝)
+│   ├── index.ts              # CLI 主入口 (读取缓存并拉起 worker、串联问答、官方优先路由与模板拷贝)
+│   ├── cli.ts                # 零依赖命令行参数解析与帮助输出 (--offline/--no-git/--install 等)
+│   ├── official.ts           # 官方 CLI 代理模块 (nestjs-ts / hono-ts 在线调用与参数映射)
 │   ├── checkUpdate.ts        # 更新缓存读取、SemVer 比较、冷却期判断与 worker 调度模块
 │   ├── update-worker.ts      # 独立后台更新检测进程 (双源竞速、5s 超时、原子写缓存)
 │   ├── types.ts              # 核心数据结构接口定义
 │   ├── config.ts             # 框架列表、颜色定义、默认值与包管理器映射表
-│   ├── prompts.ts            # 交互式问答封装与目录/文件冲突检测
-│   └── utils.ts              # 路径与包名规范化、目录检测/清空、递归拷贝、git 初始化
+│   ├── prompts.ts            # 交互式问答封装、目录/文件冲突检测与回退确认
+│   └── utils.ts              # 路径与包名规范化、目录检测/清空、递归拷贝、git 初始化、依赖安装
 └── templates/                # 9 套开箱即用后端工程模板
 ```
 

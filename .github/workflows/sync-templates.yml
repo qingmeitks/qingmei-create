@@ -1,0 +1,88 @@
+name: Sync Templates
+
+on:
+  schedule:
+    # Run every Monday at 02:00 UTC
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      allow_major:
+        description: 'Allow major version bumps for local blueprint dependencies'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout dev branch
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Setup Node.js 24.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build CLI
+        run: npm run build
+
+      - name: Sync templates
+        env:
+          ALLOW_MAJOR: ${{ inputs.allow_major }}
+        run: |
+          if [ "$ALLOW_MAJOR" = "true" ]; then
+            node scripts/sync-templates.mjs --major
+          else
+            node scripts/sync-templates.mjs
+          fi
+
+      - name: Check for template updates
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain templates/ scripts/templates/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No template updates detected."
+          fi
+
+      - name: Run real template smoke tests
+        if: steps.changes.outputs.changed == 'true'
+        run: npm run test:templates
+
+      - name: Open or update sync PR
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BRANCH="chore/sync-templates"
+          git checkout -B "$BRANCH"
+          git add templates/ scripts/templates/
+          git commit -m "chore: sync templates and blueprint dependencies"
+          git push --force-with-lease origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[0].number')
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create \
+              --base dev \
+              --head "$BRANCH" \
+              --title "chore: sync templates and blueprint dependencies" \
+              --body "Automated template synchronization and smoke-test verification (install, typecheck, build, and HTTP probe)."
+          else
+            echo "Updated existing sync PR #$EXISTING_PR"
+          fi

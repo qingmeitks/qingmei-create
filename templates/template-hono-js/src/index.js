@@ -21,9 +21,18 @@ const port = Number(process.env.PORT) || 3000;
 
 console.log(`🚀 Hono server running on: http://localhost:${port}`);
 
-serve({
+const server = serve({
   fetch: app.fetch,
   port,
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    console.log(`\nReceived ${signal}, shutting down gracefully...`);
+    server.close(() => {
+      process.exit(0);
+    });
+  });
+}
 
 export default app;

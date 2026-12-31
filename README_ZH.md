@@ -8,7 +8,7 @@
 
 ## ✨ 特性
 
-- ⚡ **秒级创建**：内置模板，无需网络拉取，毫秒级快速生成项目。
+- ⚡ **官方优先 + 离线回退**：NestJS 与 Hono (TS) 默认在线调用官方 CLI 保证实时一致，失败时可回退至同步内置模板（也可传入 `--offline` 毫秒级离线创建）。
 - 🎯 **纯 5 步交互**：清晰优雅的终端问答引导，即用即走。
 - 📦 **主流后端框架聚合**：内置 NestJS、Express、Koa、Fastify、Hono。
 - 🔷 **双语言支持**：全面支持 TypeScript 与 JavaScript (ESM)。
@@ -58,6 +58,7 @@ npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
 | `--overwrite` | 目标目录非空时直接清空并继续 |
 | `--no-git` | 跳过 `git init` 初始化 |
 | `--install` | 创建完成后自动安装依赖 |
+| `--offline, --builtin` | 强制使用内置模板（跳过官方 CLI 调用） |
 | `-h, --help` | 显示帮助信息 |
 | `-v, --version` | 显示当前版本号 |
 
@@ -101,15 +102,15 @@ Project Summary:
 
 ## 📦 内置模板清单
 
-| 框架        | TypeScript 模板                 | JavaScript (ESM) 模板           | 特性说明                                                           |
-| :---------- | :------------------------------ | :------------------------------ | :----------------------------------------------------------------- |
-| **NestJS**  | `templates/template-nestjs-ts`  | -                               | 官方 `@nestjs/cli` 1:1 对齐（原生 ESM + Vitest + Oxlint + TS 6.x） |
-| **Hono**    | `templates/template-hono-ts`    | `templates/template-hono-js`    | 官方 `create-hono` 1:1 对齐（NodeNext + TS 7.x + 跨运行时）        |
-| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 生产版，集成 `tsx` 实时热更 / 原生 Node `--watch`        |
-| **Koa**     | `templates/template-koa-ts`     | `templates/template-koa-js`     | Koa 3 经典洋葱圈模型，集成 `@koa/router` 与统一错误中间件          |
-| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 高性能架构、`@fastify/cors` 与原生日志预置               |
+| 框架 | TypeScript 模板 | JavaScript (ESM) 模板 | 来源定位 | 特性说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **NestJS** | `templates/template-nestjs-ts` | - | 官方 `@nestjs/cli` 1:1 同步 | 原生 ESM + Vitest + Oxlint + TS 6.x |
+| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | TS: 官方 `create-hono` 1:1 / JS: 精选 | NodeNext + TS 7.x / 现代 ESM |
+| **Express** | `templates/template-express-ts` | `templates/template-express-js` | 青袂精选极简模板 | Express 5 + `tsx`/`tsup` + `typecheck` + 优雅停机 |
+| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | 青袂精选极简模板 | Koa 3 + `@koa/bodyparser` + `@koa/router` + 优雅停机 |
+| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | 青袂精选极简模板 | Fastify 5 + `@fastify/cors` + `typecheck` + 优雅停机 |
 
-Express、Koa、Fastify 与 Hono (JS) 模板预置了标准的健康检查端点（`GET /health`），NestJS 与 Hono (TS) 模板则与官方 CLI 保持 1:1 对齐。
+Express、Koa、Fastify 与 Hono (JS) 模板预置了健康检查端点（`GET /health`）与优雅停机（`SIGINT`/`SIGTERM`）。NestJS 与 Hono (TS) 默认在线调用官方 CLI，在网络不可用或传入 `--offline` 时自动回退至同步的内置模板。
 
 ---
 
@@ -127,8 +128,11 @@ npm run dev
 # 生产构建
 npm run build
 
-# 运行 9 套模板脚手架端到端自动化测试
+# 运行构建 + 单元测试 + CLI 端到端测试
 npm test
+
+# 运行 9 套模板真实冒烟测试（install + typecheck + build + HTTP 启动探测）
+npm run test:templates
 ```
 
 ### 官方模板自动化同步与维护

@@ -8,7 +8,7 @@
 
 ## ✨ Features
 
-- ⚡ **Zero-Latency Scaffolding**: Built-in templates with no remote downloading needed; generates projects in milliseconds.
+- ⚡ **Official-First + Instant Offline Fallback**: Uses official CLIs live by default for NestJS and Hono (TS), with automatic fallback to synced built-in templates (or pass `--offline` for instant zero-latency scaffolding).
 - 🎯 **5-Step Interactive Flow**: Elegant and intuitive terminal prompts.
 - 📦 **Aggregated Backend Frameworks**: Built-in starters for NestJS, Express, Koa, Fastify, and Hono.
 - 🔷 **Dual Language Support**: Full support for TypeScript and JavaScript (ESM).
@@ -58,6 +58,7 @@ npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
 | `--overwrite` | Empty target directory if it is not empty |
 | `--no-git` | Skip git repository initialization |
 | `--install` | Install dependencies automatically after scaffolding |
+| `--offline, --builtin` | Always use built-in templates (skip official CLI) |
 | `-h, --help` | Show help message |
 | `-v, --version` | Show CLI version |
 
@@ -101,15 +102,15 @@ Project Summary:
 
 ## 📦 Built-in Templates
 
-| Framework | TypeScript Template | JavaScript (ESM) Template | Highlights |
-| :--- | :--- | :--- | :--- |
-| **NestJS** | `templates/template-nestjs-ts` | - | 1:1 `@nestjs/cli` aligned (Native ESM + Vitest + Oxlint + TS 6.x) |
-| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | 1:1 `create-hono` aligned (NodeNext + TS 7.x + Cross-runtime) |
-| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Express 5 production starter with `tsx` hot reload / Node `--watch` |
-| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Koa 3 onion model with `@koa/router` & error handling middleware |
-| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Fastify 5 high performance architecture with `@fastify/cors` & logger |
+| Framework | TypeScript Template | JavaScript (ESM) Template | Source | Highlights |
+| :--- | :--- | :--- | :--- | :--- |
+| **NestJS** | `templates/template-nestjs-ts` | - | Official `@nestjs/cli` 1:1 synced | Native ESM + Vitest + Oxlint + TS 6.x |
+| **Hono** | `templates/template-hono-ts` | `templates/template-hono-js` | TS: Official `create-hono` 1:1 / JS: Curated | NodeNext + TS 7.x / Modern ESM |
+| **Express** | `templates/template-express-ts` | `templates/template-express-js` | Curated modern starter | Express 5 + `tsx`/`tsup` + `typecheck` + graceful shutdown |
+| **Koa** | `templates/template-koa-ts` | `templates/template-koa-js` | Curated modern starter | Koa 3 + `@koa/bodyparser` + `@koa/router` + graceful shutdown |
+| **Fastify** | `templates/template-fastify-ts` | `templates/template-fastify-js` | Curated modern starter | Fastify 5 + `@fastify/cors` + `typecheck` + graceful shutdown |
 
-Express, Koa, Fastify, and Hono (JS) templates include a ready-to-use health check endpoint (`GET /health`), while NestJS and Hono (TS) stay 1:1 aligned with their official CLIs.
+Express, Koa, Fastify, and Hono (JS) templates include a ready-to-use health check endpoint (`GET /health`) and graceful shutdown (`SIGINT`/`SIGTERM`). NestJS and Hono (TS) invoke their official CLIs by default and automatically fall back to synced built-in templates if unavailable or when `--offline` is passed.
 
 ---
 
@@ -127,8 +128,11 @@ npm run dev
 # Production build
 npm run build
 
-# Run automated end-to-end scaffolding tests for all 9 templates
+# Run build + unit tests + E2E CLI tests
 npm test
+
+# Run real template smoke tests (install + typecheck + build + HTTP probe for all 9 templates)
+npm run test:templates
 ```
 
 ### Official Template Synchronization & Maintenance

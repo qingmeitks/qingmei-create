@@ -62,7 +62,7 @@ try {
     const targetDir = path.join(tempOutputDir, targetName);
     const templateShorthand = `${t.framework}-${t.lang}`;
 
-    const res = runCli([targetDir, '-t', templateShorthand, '-p', t.pm, '-y', '--no-git']);
+    const res = runCli([targetDir, '-t', templateShorthand, '-p', t.pm, '-y', '--no-git', '--offline']);
     assert.equal(res.status, 0, `[${templateShorthand}] failed:\n${res.stderr || res.stdout}`);
 
     const pkgPath = path.join(targetDir, 'package.json');
@@ -91,6 +91,7 @@ try {
   assert.ok(help.stdout.includes('Usage:'));
   assert.ok(help.stdout.includes('--framework'));
   assert.ok(help.stdout.includes('--no-git'));
+  assert.ok(help.stdout.includes('--offline'));
 
   const unknown = runCli(['--unknown-flag']);
   assert.equal(unknown.status, 1);
@@ -106,12 +107,12 @@ try {
   const sentinel = path.join(conflictDir, 'KEEP_ME.txt');
   fs.writeFileSync(sentinel, 'keep');
 
-  const refused = runCli([conflictDir, '-t', 'express-ts', '-y', '--no-git']);
+  const refused = runCli([conflictDir, '-t', 'express-ts', '-y', '--no-git', '--offline']);
   assert.equal(refused.status, 1);
   assert.ok(refused.stderr.includes('--overwrite'));
   assert.ok(fs.existsSync(sentinel), 'sentinel file should be preserved without --overwrite');
 
-  const overwritten = runCli([conflictDir, '-t', 'hono-js', '-p', 'bun', '-y', '--overwrite', '--no-git']);
+  const overwritten = runCli([conflictDir, '-t', 'hono-js', '-p', 'bun', '-y', '--overwrite', '--no-git', '--offline']);
   assert.equal(overwritten.status, 0, overwritten.stderr || overwritten.stdout);
   assert.ok(!fs.existsSync(sentinel), 'sentinel file should be cleared with --overwrite');
   const overwrittenPkg = JSON.parse(fs.readFileSync(path.join(conflictDir, 'package.json'), 'utf-8'));
@@ -121,7 +122,7 @@ try {
   // 4. Target path pointing to an existing regular file
   const existingFile = path.join(tempOutputDir, 'not-a-dir.txt');
   fs.writeFileSync(existingFile, 'preserve');
-  const fileRes = runCli([existingFile, '-t', 'express-js', '-y', '--no-git']);
+  const fileRes = runCli([existingFile, '-t', 'express-js', '-y', '--no-git', '--offline']);
   assert.equal(fileRes.status, 1);
   assert.ok(fileRes.stderr.includes('not a directory'));
   assert.equal(fs.readFileSync(existingFile, 'utf-8'), 'preserve');
@@ -130,14 +131,14 @@ try {
   // 5. Target "." derives package name from cwd basename
   const dotDir = path.join(tempOutputDir, 'dot-project-name');
   fs.mkdirSync(dotDir, { recursive: true });
-  const dotRes = runCli(['.', '-t', 'koa-js', '-y', '--no-git'], dotDir);
+  const dotRes = runCli(['.', '-t', 'koa-js', '-y', '--no-git', '--offline'], dotDir);
   assert.equal(dotRes.status, 0, dotRes.stderr || dotRes.stdout);
   const dotPkg = JSON.parse(fs.readFileSync(path.join(dotDir, 'package.json'), 'utf-8'));
   assert.equal(dotPkg.name, 'dot-project-name');
   console.log('  ✔ Current directory (.) package name derivation verified.');
 
   // 6. Scoped package name preserved
-  const scopedRes = runCli(['@my-org/my-api', '-t', 'fastify-ts', '-y', '--no-git'], tempOutputDir);
+  const scopedRes = runCli(['@my-org/my-api', '-t', 'fastify-ts', '-y', '--no-git', '--offline'], tempOutputDir);
   assert.equal(scopedRes.status, 0, scopedRes.stderr || scopedRes.stdout);
   const scopedPkg = JSON.parse(
     fs.readFileSync(path.join(tempOutputDir, '@my-org/my-api', 'package.json'), 'utf-8')
@@ -148,7 +149,7 @@ try {
   // 7. Git initialization when --no-git is NOT passed
   if (hasGit()) {
     const gitTarget = path.join(tempOutputDir, 'with-git');
-    const gitRes = runCli([gitTarget, '-t', 'hono-js', '-y']);
+    const gitRes = runCli([gitTarget, '-t', 'hono-js', '-y', '--offline']);
     assert.equal(gitRes.status, 0, gitRes.stderr || gitRes.stdout);
     assert.ok(fs.existsSync(path.join(gitTarget, '.git')), '.git should be initialized by default');
     console.log('  ✔ Default git initialization verified.');

@@ -12,7 +12,12 @@ import {
 import { readUpdateCache, spawnUpdateWorker } from './checkUpdate.js';
 import { CliArgError, formatHelp, parseCliArgs } from './cli.js';
 import { PACKAGE_MANAGERS } from './config.js';
-import { promptInstallDependencies, promptProjectSetup } from './prompts.js';
+import { isOfficialSupported, runOfficialScaffold } from './official.js';
+import {
+  promptFallbackToBuiltin,
+  promptInstallDependencies,
+  promptProjectSetup,
+} from './prompts.js';
 import { copyDir, emptyDir, runInstall, tryGitInit } from './utils.js';
 
 declare const __PKG_NAME__: string | undefined;
@@ -111,6 +116,53 @@ async function main() {
 
   const { framework, projectName, targetDir, language, packageManager, shouldEmptyDir } = answers;
   const fullTargetDir = path.resolve(process.cwd(), targetDir);
+  const useOfficial = !cliOptions.offline && isOfficialSupported(framework, language);
+  const existedBefore = fs.existsSync(fullTargetDir);
+  let dirEmptied = false;
+
+  if (useOfficial) {
+    if (shouldEmptyDir) {
+      emptyDir(fullTargetDir);
+      dirEmptied = true;
+    }
+
+    const ok = runOfficialScaffold({
+      framework,
+      language,
+      targetDir,
+      projectName,
+      packageManager,
+      noGit: cliOptions.noGit,
+      install: cliOptions.install,
+      yes: cliOptions.yes,
+    });
+    if (ok) {
+      return;
+    }
+
+    console.warn(
+      `\n${yellow('⚠')} Official CLI failed (network/registry issue or interrupted).`
+    );
+    const shouldFallback =
+      cliOptions.yes || !process.stdin.isTTY
+        ? true
+        : await promptFallbackToBuiltin();
+
+    if (!shouldFallback) {
+      console.error(`\n${red('✖')} Operation aborted.\n`);
+      process.exit(1);
+    }
+
+    if (cliOptions.yes || !process.stdin.isTTY) {
+      console.log(`${dim('Falling back to built-in template...')}`);
+    }
+
+    // Clear any partial output left by the failed official CLI
+    if ((shouldEmptyDir || !existedBefore) && fs.existsSync(fullTargetDir)) {
+      emptyDir(fullTargetDir);
+      dirEmptied = true;
+    }
+  }
 
   // Locate template directory
   const templateName = `template-${framework}-${language}`;
@@ -128,7 +180,7 @@ async function main() {
   }
 
   // Empty target directory only after final confirmation & template verification
-  if (shouldEmptyDir) {
+  if (shouldEmptyDir && !dirEmptied) {
     emptyDir(fullTargetDir);
   }
 
