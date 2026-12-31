@@ -36,6 +36,31 @@ yarn create @qingmeitks
 bun create @qingmeitks
 ```
 
+### CLI Options & Non-Interactive Mode
+
+You can pass flags directly (when using `npm create`, add `--` before CLI options):
+
+```bash
+create-qingmei [project-name] [options]
+
+# Examples
+create-qingmei my-app -t express-ts -p pnpm -y
+npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
+```
+
+| Option | Description |
+| :--- | :--- |
+| `-f, --framework <name>` | Framework (`nestjs`, `express`, `koa`, `fastify`, `hono`) |
+| `-l, --lang <lang>` | Language (`ts`, `js`) |
+| `-t, --template <name>` | Template shorthand (`<framework>-<lang>`, e.g. `express-ts`) |
+| `-p, --pm <name>` | Package manager (`pnpm`, `npm`, `yarn`, `bun`) |
+| `-y, --yes` | Skip confirmation prompts using defaults |
+| `--overwrite` | Empty target directory if it is not empty |
+| `--no-git` | Skip git repository initialization |
+| `--install` | Install dependencies automatically after scaffolding |
+| `-h, --help` | Show help message |
+| `-v, --version` | Show CLI version |
+
 ---
 
 ## 📋 Interactive Workflow (5 Steps)

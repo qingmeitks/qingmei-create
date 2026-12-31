@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import type { PackageManagerType } from './types.js';
 
 export function formatTargetDir(targetDir: string | undefined): string | undefined {
@@ -106,6 +106,18 @@ export function pkgFromUserAgent(
     return pkgName as PackageManagerType;
   }
   return undefined;
+}
+
+export function runInstall(
+  packageManager: PackageManagerType,
+  targetDir: string
+): boolean {
+  const result = spawnSync(packageManager, ['install'], {
+    cwd: targetDir,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+  return !result.error && result.status === 0;
 }
 
 /**

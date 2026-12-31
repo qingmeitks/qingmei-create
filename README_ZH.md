@@ -36,6 +36,31 @@ yarn create @qingmeitks
 bun create @qingmeitks
 ```
 
+### 命令行参数与非交互模式
+
+支持直接通过参数快速创建项目（使用 `npm create` 时需在参数前加 `--`）：
+
+```bash
+create-qingmei [project-name] [options]
+
+# 示例
+create-qingmei my-app -t express-ts -p pnpm -y
+npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
+```
+
+| 参数 | 说明 |
+| :--- | :--- |
+| `-f, --framework <name>` | 指定后端框架（`nestjs`、`express`、`koa`、`fastify`、`hono`） |
+| `-l, --lang <lang>` | 指定开发语言（`ts`、`js`） |
+| `-t, --template <name>` | 模板简写（`<framework>-<lang>`，如 `express-ts`） |
+| `-p, --pm <name>` | 指定包管理器（`pnpm`、`npm`、`yarn`、`bun`） |
+| `-y, --yes` | 跳过交互确认，使用默认值 |
+| `--overwrite` | 目标目录非空时直接清空并继续 |
+| `--no-git` | 跳过 `git init` 初始化 |
+| `--install` | 创建完成后自动安装依赖 |
+| `-h, --help` | 显示帮助信息 |
+| `-v, --version` | 显示当前版本号 |
+
 ---
 
 ## 📋 交互流程 (5 步指引)

@@ -6,12 +6,14 @@ import {
   cyan,
   dim,
   green,
+  red,
   yellow,
 } from 'kolorist';
 import { readUpdateCache, spawnUpdateWorker } from './checkUpdate.js';
+import { CliArgError, formatHelp, parseCliArgs } from './cli.js';
 import { PACKAGE_MANAGERS } from './config.js';
-import { promptProjectSetup } from './prompts.js';
-import { copyDir, emptyDir, tryGitInit } from './utils.js';
+import { promptInstallDependencies, promptProjectSetup } from './prompts.js';
+import { copyDir, emptyDir, runInstall, tryGitInit } from './utils.js';
 
 declare const __PKG_NAME__: string | undefined;
 declare const __PKG_VERSION__: string | undefined;
@@ -64,6 +66,27 @@ function printUpdateBox(latestVersion: string, currentVersion: string): void {
 }
 
 async function main() {
+  let cliOptions;
+  try {
+    cliOptions = parseCliArgs(process.argv.slice(2));
+  } catch (err) {
+    if (err instanceof CliArgError) {
+      console.error(`\n${red('✖')} ${err.message}\n`);
+      process.exit(1);
+    }
+    throw err;
+  }
+
+  if (cliOptions.version) {
+    console.log(`${PKG_NAME} v${CURRENT_VERSION}`);
+    return;
+  }
+
+  if (cliOptions.help) {
+    console.log(formatHelp(PKG_NAME, CURRENT_VERSION));
+    return;
+  }
+
   console.log();
   console.log(`${cyan(bold(PKG_NAME))} ${dim(`v${CURRENT_VERSION}`)}`);
 
@@ -80,8 +103,8 @@ async function main() {
   // ── Step 2: Spawn background worker to refresh cache for next run ─────────
   spawnUpdateWorker(PKG_NAME);
 
-  // ── Step 3: Interactive project setup ─────────────────────────────────────
-  const answers = await promptProjectSetup();
+  // ── Step 3: Interactive or flag-driven project setup ──────────────────────
+  const answers = await promptProjectSetup(cliOptions);
   if (!answers) {
     return;
   }
@@ -130,8 +153,8 @@ async function main() {
     }
   }
 
-  // Initialize git repository if not already in a git work tree
-  const gitInitialized = tryGitInit(fullTargetDir);
+  // Initialize git repository unless disabled via --no-git
+  const gitInitialized = cliOptions.noGit ? false : tryGitInit(fullTargetDir);
 
   // Startup guidance instructions
   const pmConfig = PACKAGE_MANAGERS.find((p) => p.name === packageManager)!;
@@ -145,13 +168,33 @@ async function main() {
   if (gitInitialized) {
     console.log(`${green('✔')} ${bold('Initialized a git repository.')}`);
   }
+
+  let installed = false;
+  const shouldInstall = cliOptions.install
+    ? true
+    : !cliOptions.yes && Boolean(process.stdin.isTTY)
+      ? await promptInstallDependencies(installCmd)
+      : false;
+
+  if (shouldInstall) {
+    console.log(`\n${dim(`Running ${installCmd}...`)}\n`);
+    installed = runInstall(packageManager, fullTargetDir);
+    if (!installed) {
+      console.warn(
+        `\n${yellow('⚠')} Failed to install dependencies automatically. You can run it manually below.`
+      );
+    }
+  }
+
   console.log('\nNext steps:\n');
 
   if (relativeDir !== '') {
     const cdTarget = /\s/.test(targetDir) ? `"${targetDir}"` : targetDir;
     console.log(`  ${cyan(`cd ${cdTarget}`)}`);
   }
-  console.log(`  ${cyan(installCmd)}`);
+  if (!installed) {
+    console.log(`  ${cyan(installCmd)}`);
+  }
   console.log(`  ${cyan(devCmd)}`);
 
   console.log(`\n${dim('Happy coding! 🚀')}\n`);
