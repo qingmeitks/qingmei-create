@@ -45,6 +45,7 @@ Thumbs.db
 
 # Temporary / Scratch
 scratch/
+.sync_temp/
 
 # Local pnpm files
 pnpm-workspace.yaml

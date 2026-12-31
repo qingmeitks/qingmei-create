@@ -5,6 +5,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  compareSemVer,
+  extractRangeInfo,
+  pickBestVersion,
+} from '../scripts/update-blueprints.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
@@ -470,5 +475,57 @@ describe('config', () => {
         assert.deepEqual(fw.supportedLanguages, ['ts', 'js']);
       }
     }
+  });
+});
+
+describe('update-blueprints', () => {
+  it('extractRangeInfo parses supported ranges and rejects invalid ones', () => {
+    assert.deepEqual(extractRangeInfo('^5.2.1'), {
+      prefix: '^',
+      major: 5,
+      version: '5.2.1',
+    });
+    assert.deepEqual(extractRangeInfo('~1.2.3'), {
+      prefix: '~',
+      major: 1,
+      version: '1.2.3',
+    });
+    assert.deepEqual(extractRangeInfo('6.0.0'), {
+      prefix: '',
+      major: 6,
+      version: '6.0.0',
+    });
+    assert.equal(extractRangeInfo('workspace:*'), null);
+    assert.equal(extractRangeInfo('latest'), null);
+  });
+
+  it('compareSemVer compares major, minor, and patch numerically', () => {
+    assert.ok(compareSemVer('5.2.10', '5.2.1') > 0);
+    assert.ok(compareSemVer('5.2.1', '5.2.10') < 0);
+    assert.equal(compareSemVer('5.2.1', '5.2.1'), 0);
+    assert.ok(compareSemVer('6.0.0', '5.99.99') > 0);
+  });
+
+  it('pickBestVersion respects major lock, avoids substring bugs, and skips prereleases', () => {
+    assert.equal(
+      pickBestVersion(['5.2.1', '5.2.10', '6.0.0'], '^5.2.1'),
+      '5.2.10'
+    );
+    assert.equal(
+      pickBestVersion(['5.2.1', '5.2.10'], '^5.2.10'),
+      null
+    );
+    assert.equal(
+      pickBestVersion(['5.2.1', '5.3.0-beta.1'], '^5.2.1'),
+      null
+    );
+    assert.equal(
+      pickBestVersion(
+        ['5.2.1', '5.2.10', '6.0.0', '7.0.0-alpha.1'],
+        '^5.2.1',
+        { allowMajor: true }
+      ),
+      '6.0.0'
+    );
   });
 });

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { updateBlueprints } from './update-blueprints.mjs';
 
@@ -11,21 +11,35 @@ const tempBaseDir = path.resolve(projectRoot, '.sync_temp');
 const localBlueprintsDir = path.resolve(__dirname, 'templates');
 const commonDir = path.resolve(localBlueprintsDir, 'common');
 
-console.log('🚀 [sync-templates] 开始执行全量 9 套后端模板的自动化同步与构建...\n');
+/**
+ * 跨平台安全执行子进程命令，失败时抛出异常
+ */
+function runCommand(cmd, args, options = {}) {
+  const result = spawnSync(cmd, args, {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    ...options,
+  });
 
-// 初始化临时工作目录
-if (fs.existsSync(tempBaseDir)) {
-  fs.rmSync(tempBaseDir, { recursive: true, force: true });
+  if (result.error) {
+    throw new Error(`执行命令失败 (${cmd} ${args.join(' ')}): ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error(`命令异常退出 (${cmd} ${args.join(' ')}): exit code ${result.status}`);
+  }
 }
-fs.mkdirSync(tempBaseDir, { recursive: true });
 
 /**
  * 递归复制目录工具函数
+ * - 跳过 .git 与 node_modules，防止误将嵌套仓库或依赖打入模板
  * - 自动将 .gitignore 重命名为 _gitignore（防止发布 npm 包时被 npm 过滤剥离）
  */
 function copyRecursive(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const item of fs.readdirSync(src)) {
+    if (item === '.git' || item === 'node_modules') {
+      continue;
+    }
     const srcPath = path.resolve(src, item);
     const destName = item === '.gitignore' ? '_gitignore' : item;
     const destPath = path.resolve(dest, destName);
@@ -67,219 +81,157 @@ function ensureTsConfig(targetDir) {
   }
 }
 
+/**
+ * 规范化官方模板的 package.json 元数据
+ */
+function normalizeTemplatePackage(targetDir, templateName) {
+  const pkgPath = path.resolve(targetDir, 'package.json');
+  if (!fs.existsSync(pkgPath)) return;
+
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+  pkg.name = templateName;
+  pkg.version = '0.1.0';
+  pkg.private = true;
+  fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+}
+
 // =============================================================================
-// 1. NestJS (TypeScript) - 官方 @nestjs/cli (nest new) 1:1 原版抓取同步
+// 1. NestJS (TypeScript) - 官方 @nestjs/cli (nest new --skip-git) 1:1 同步
 // =============================================================================
 function syncNestjsTs() {
   console.log('📦 [1/9] 正在同步 NestJS (TypeScript) 模板 (调用官方 @nestjs/cli)...');
   const nestAppDir = path.resolve(tempBaseDir, 'nest-app');
-  
-  // 执行官方 @nestjs/cli 创建新工程
-  execSync(
-    'npx @nestjs/cli new nest-app --package-manager npm --skip-install',
-    { stdio: 'inherit', cwd: tempBaseDir }
+
+  runCommand(
+    'npx',
+    [
+      '--yes',
+      '@nestjs/cli',
+      'new',
+      'nest-app',
+      '--package-manager',
+      'npm',
+      '--skip-install',
+      '--skip-git',
+    ],
+    { cwd: tempBaseDir }
   );
 
   const targetDir = path.resolve(templatesDir, 'template-nestjs-ts');
   if (fs.existsSync(targetDir)) {
     fs.rmSync(targetDir, { recursive: true, force: true });
   }
-  // 1:1 复制官方生成的全部结构
   copyRecursive(nestAppDir, targetDir);
-
-  // 确保 _gitignore 完整（优先使用官方生成的 gitignore）
   ensureGitignore(targetDir);
-
-  // 规范化 package.json 标识为脚手架模板名称
-  const pkgPath = path.resolve(targetDir, 'package.json');
-  if (fs.existsSync(pkgPath)) {
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-    pkg.name = 'template-nestjs-ts';
-    pkg.version = '0.1.0';
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
-  }
+  normalizeTemplatePackage(targetDir, 'template-nestjs-ts');
   console.log('   ✔ NestJS (TypeScript) 模板同步完成。\n');
 }
 
 // =============================================================================
-// 2. Hono (TypeScript) - 官方 create-hono (nodejs 模板) 1:1 原版抓取同步
+// 2. Hono (TypeScript) - 官方 create-hono (nodejs 模板) 1:1 同步
 // =============================================================================
 function syncHonoTs() {
   console.log('📦 [2/9] 正在同步 Hono (TypeScript) 模板 (调用官方 create-hono)...');
   const honoAppDir = path.resolve(tempBaseDir, 'hono-app');
-  
-  // 执行官方 create-hono 脚手架生成原生 nodejs 工程
-  execSync(
-    'echo "n" | npx create-hono hono-app --template nodejs',
-    { stdio: 'inherit', cwd: tempBaseDir }
+
+  runCommand(
+    'npx',
+    ['--yes', 'create-hono', 'hono-app', '--template', 'nodejs', '--pm', 'npm'],
+    {
+      cwd: tempBaseDir,
+      input: 'n\n',
+      stdio: ['pipe', 'inherit', 'inherit'],
+    }
   );
 
   const targetDir = path.resolve(templatesDir, 'template-hono-ts');
   if (fs.existsSync(targetDir)) {
     fs.rmSync(targetDir, { recursive: true, force: true });
   }
-  // 1:1 复制官方生成的全部结构
   copyRecursive(honoAppDir, targetDir);
 
-  // 确保 _gitignore 完整
-  ensureGitignore(targetDir);
-
-  // 规范化 package.json 标识
-  const pkgPath = path.resolve(targetDir, 'package.json');
-  if (fs.existsSync(pkgPath)) {
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-    pkg.name = 'template-hono-ts';
-    pkg.version = '0.1.0';
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+  // 移除 create-hono 可能生成的 pnpm-workspace.yaml，避免影响非 pnpm 或 monorepo 用户
+  const pnpmWorkspaceFile = path.resolve(targetDir, 'pnpm-workspace.yaml');
+  if (fs.existsSync(pnpmWorkspaceFile)) {
+    fs.rmSync(pnpmWorkspaceFile, { force: true });
   }
+
+  ensureGitignore(targetDir);
+  normalizeTemplatePackage(targetDir, 'template-hono-ts');
   console.log('   ✔ Hono (TypeScript) 模板同步完成。\n');
 }
 
 // =============================================================================
-// 3. Hono (JavaScript) - 原生 ESM 跨运行时标准模板 (从本地模块模板同步)
+// 3-9. 本地蓝图模板统一同步 helper
 // =============================================================================
-function syncHonoJs() {
-  console.log('📦 [3/9] 正在同步 Hono (JavaScript) 原生 ESM 模板...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'hono/js');
-  const targetDir = path.resolve(templatesDir, 'template-hono-js');
+const LOCAL_BLUEPRINTS = [
+  { step: 3, label: 'Hono (JavaScript) 原生 ESM', blueprint: 'hono/js', target: 'template-hono-js', needsTsConfig: false },
+  { step: 4, label: 'Fastify (TypeScript)', blueprint: 'fastify/ts', target: 'template-fastify-ts', needsTsConfig: true },
+  { step: 5, label: 'Fastify (JavaScript) 原生 ESM', blueprint: 'fastify/js', target: 'template-fastify-js', needsTsConfig: false },
+  { step: 6, label: 'Express (TypeScript)', blueprint: 'express/ts', target: 'template-express-ts', needsTsConfig: true },
+  { step: 7, label: 'Express (JavaScript) 原生 ESM', blueprint: 'express/js', target: 'template-express-js', needsTsConfig: false },
+  { step: 8, label: 'Koa (TypeScript) 洋葱圈模型', blueprint: 'koa/ts', target: 'template-koa-ts', needsTsConfig: true },
+  { step: 9, label: 'Koa (JavaScript) 原生 ESM', blueprint: 'koa/js', target: 'template-koa-js', needsTsConfig: false },
+];
+
+function syncLocalBlueprint({ step, label, blueprint, target, needsTsConfig }) {
+  console.log(`📦 [${step}/9] 正在同步 ${label} 模板...`);
+  const sourceDir = path.resolve(localBlueprintsDir, blueprint);
+  const targetDir = path.resolve(templatesDir, target);
+
+  if (!fs.existsSync(sourceDir)) {
+    throw new Error(`本地蓝图目录不存在: ${sourceDir}`);
+  }
 
   if (fs.existsSync(targetDir)) {
     fs.rmSync(targetDir, { recursive: true, force: true });
   }
   copyRecursive(sourceDir, targetDir);
   ensureGitignore(targetDir);
-  console.log('   ✔ Hono (JavaScript) 模板同步完成。\n');
-}
-
-// =============================================================================
-// 4. Fastify (TypeScript) - Fastify 5 官方推荐 TypeScript 架构 (TS 6.x)
-// =============================================================================
-function syncFastifyTs() {
-  console.log('📦 [4/9] 正在同步 Fastify (TypeScript) 模板 (Fastify 5 + TS 6.x)...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'fastify/ts');
-  const targetDir = path.resolve(templatesDir, 'template-fastify-ts');
-
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
+  if (needsTsConfig) {
+    ensureTsConfig(targetDir);
   }
-  copyRecursive(sourceDir, targetDir);
-  ensureGitignore(targetDir);
-  ensureTsConfig(targetDir);
-  console.log('   ✔ Fastify (TypeScript) 模板同步完成。\n');
-}
-
-// =============================================================================
-// 5. Fastify (JavaScript) - Fastify 5 原生 ESM 模块化模板
-// =============================================================================
-function syncFastifyJs() {
-  console.log('📦 [5/9] 正在同步 Fastify (JavaScript) 原生 ESM 模板...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'fastify/js');
-  const targetDir = path.resolve(templatesDir, 'template-fastify-js');
-
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  copyRecursive(sourceDir, targetDir);
-  ensureGitignore(targetDir);
-  console.log('   ✔ Fastify (JavaScript) 模板同步完成。\n');
-}
-
-// =============================================================================
-// 6. Express (TypeScript) - 现代 Express TypeScript 生产模板 (TS 6.x + TSUP)
-// =============================================================================
-function syncExpressTs() {
-  console.log('📦 [6/9] 正在同步 Express (TypeScript) 模板 (TS 6.x + TSUP)...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'express/ts');
-  const targetDir = path.resolve(templatesDir, 'template-express-ts');
-
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  copyRecursive(sourceDir, targetDir);
-  ensureGitignore(targetDir);
-  ensureTsConfig(targetDir);
-  console.log('   ✔ Express (TypeScript) 模板同步完成。\n');
-}
-
-// =============================================================================
-// 7. Express (JavaScript) - 原生 ESM 模块化 Express 生产模板
-// =============================================================================
-function syncExpressJs() {
-  console.log('📦 [7/9] 正在同步 Express (JavaScript) 原生 ESM 模板...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'express/js');
-  const targetDir = path.resolve(templatesDir, 'template-express-js');
-
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  copyRecursive(sourceDir, targetDir);
-  ensureGitignore(targetDir);
-  console.log('   ✔ Express (JavaScript) 模板同步完成。\n');
-}
-
-// =============================================================================
-// 8. Koa (TypeScript) - Koa 洋葱圈模型 TypeScript 强类型模板 (TS 6.x)
-// =============================================================================
-function syncKoaTs() {
-  console.log('📦 [8/9] 正在同步 Koa (TypeScript) 洋葱圈模型模板 (TS 6.x)...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'koa/ts');
-  const targetDir = path.resolve(templatesDir, 'template-koa-ts');
-
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  copyRecursive(sourceDir, targetDir);
-  ensureGitignore(targetDir);
-  ensureTsConfig(targetDir);
-  console.log('   ✔ Koa (TypeScript) 模板同步完成。\n');
-}
-
-// =============================================================================
-// 9. Koa (JavaScript) - 原生 ESM 模块化 Koa 洋葱圈模型生产模板
-// =============================================================================
-function syncKoaJs() {
-  console.log('📦 [9/9] 正在同步 Koa (JavaScript) 原生 ESM 模板...');
-  const sourceDir = path.resolve(localBlueprintsDir, 'koa/js');
-  const targetDir = path.resolve(templatesDir, 'template-koa-js');
-
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  copyRecursive(sourceDir, targetDir);
-  ensureGitignore(targetDir);
-  console.log('   ✔ Koa (JavaScript) 模板同步完成。\n');
+  console.log(`   ✔ ${label} 模板同步完成。\n`);
 }
 
 // =============================================================================
 // 主执行流程
 // =============================================================================
-try {
-  // 1. 自动探测并更新本地蓝图依赖至最新版本
-  console.log('🔄 阶段 1/2: 自动探测与跟进本地蓝图依赖...');
-  await updateBlueprints();
+async function main() {
+  const allowMajor = process.argv.includes('--major');
+  console.log('🚀 [sync-templates] 开始执行全量 9 套后端模板的自动化同步与构建...\n');
 
-  // 2. 执行全量 9 套模板的同步与抓取
-  console.log('🔄 阶段 2/2: 开始执行全量 9 套模板同步...');
-  syncNestjsTs();
-  syncHonoTs();
-  syncHonoJs();
-  syncFastifyTs();
-  syncFastifyJs();
-  syncExpressTs();
-  syncExpressJs();
-  syncKoaTs();
-  syncKoaJs();
-} catch (error) {
-  console.error('❌ 模板同步过程中发生异常:', error);
-} finally {
-  // 清理临时工作目录
   if (fs.existsSync(tempBaseDir)) {
     fs.rmSync(tempBaseDir, { recursive: true, force: true });
   }
+  fs.mkdirSync(tempBaseDir, { recursive: true });
+
+  try {
+    // 1. 自动探测并更新本地蓝图依赖
+    console.log('🔄 阶段 1/3: 自动探测与跟进本地蓝图依赖...');
+    await updateBlueprints({ allowMajor });
+
+    // 2. 执行全量 9 套模板同步
+    console.log('🔄 阶段 2/3: 开始执行全量 9 套模板同步...');
+    syncNestjsTs();
+    syncHonoTs();
+    for (const bp of LOCAL_BLUEPRINTS) {
+      syncLocalBlueprint(bp);
+    }
+
+    // 3. 执行完整构建 + 单元测试 + E2E 回归验证
+    console.log('🔄 阶段 3/3: 正在执行完整回归测试 (build + unit + e2e)...');
+    runCommand('npm', ['test'], { cwd: projectRoot });
+
+    console.log('\n🎉 [sync-templates] 全部 9 套模板同步与测试验证已 100% 成功完成！\n');
+  } finally {
+    if (fs.existsSync(tempBaseDir)) {
+      fs.rmSync(tempBaseDir, { recursive: true, force: true });
+    }
+  }
 }
 
-// 自动运行脚手架全套单测进行回归验证
-console.log('🧪 正在执行 9 套模板的自动化创建测试与回归验证...');
-execSync('node scripts/test-scaffold.mjs', { stdio: 'inherit', cwd: projectRoot });
-
-console.log('\n🎉 [sync-templates] 全部 9 套模板同步与测试验证已 100% 成功完成！\n');
+main().catch((error) => {
+  console.error('\n❌ [sync-templates] 模板同步失败:', error);
+  process.exit(1);
+});
