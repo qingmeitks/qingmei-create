@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.1.3] - 2027-01-01
+
+### ✨ Features
+
+- **Default Action Hints on Confirm Prompts**: Added explicit default-action hints (`(Y/n) - Default: Yes (Enter)` and `(y/N) - Default: No (Enter)`) to all interactive confirmation prompts (`Ready to scaffold project?`, `Install dependencies now?`, and built-in template fallback), clearing cleanly upon submission.
+
+### 📦 Packaging, Testing & CI/CD
+
+- **Leaner npm Package**: Removed `CHANGELOG*`, `CONTRIBUTING*`, and redundant `LICENSE` entries from `package.json`'s `"files"` field to keep the published tarball minimal.
+- **Node 18 ESM Unit Test Compatibility & CI Updates**: Fixed ESM dynamic module loading in `tests/unit.test.mjs` for Node 18, added `prompts` confirmation unit tests (24 total), disabled `fail-fast` in the CI matrix, and upgraded GitHub Actions workflows to v6.
+
+---
+
 ## [0.1.2] - 2026-12-31
 
 ### ✨ Features

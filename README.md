@@ -67,7 +67,7 @@ npm create @qingmeitks -- my-api -f nestjs -p npm -y --no-git --install
 ## 📋 Interactive Workflow (5 Steps)
 
 ```text
-@qingmeitks/create v0.1.2
+@qingmeitks/create v0.1.3
 
 ? Select a framework › - Use arrow-keys. Return to submit.
 ❯   NestJS     Enterprise-grade progressive Node.js framework (TypeScript-first)
