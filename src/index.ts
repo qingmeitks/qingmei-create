@@ -9,7 +9,11 @@ import {
   red,
   yellow,
 } from 'kolorist';
-import { readUpdateCache, spawnUpdateWorker } from './checkUpdate.js';
+import {
+  getUpdateCommand,
+  readUpdateCache,
+  spawnUpdateWorker,
+} from './checkUpdate.js';
 import { CliArgError, formatHelp, parseCliArgs } from './cli.js';
 import { PACKAGE_MANAGERS } from './config.js';
 import { isOfficialSupported, runOfficialScaffold } from './official.js';
@@ -51,8 +55,9 @@ const { name: PKG_NAME, version: CURRENT_VERSION } = getPkgMeta();
 
 /** Render a pnpm/vite-style bordered update notification box. */
 function printUpdateBox(latestVersion: string, currentVersion: string): void {
+  const updateCmd = getUpdateCommand(PKG_NAME);
   const line1 = `  Update available! ${dim(currentVersion)} → ${green(bold(latestVersion))}  `;
-  const line2 = `  Run: ${cyan(`npm i -g ${PKG_NAME}`)}  `;
+  const line2 = `  Run: ${cyan(updateCmd)}  `;
   const width = Math.max(line1.replace(/\x1b\[[0-9;]*m/g, '').length, line2.replace(/\x1b\[[0-9;]*m/g, '').length);
   const pad = (s: string) => {
     const visible = s.replace(/\x1b\[[0-9;]*m/g, '').length;

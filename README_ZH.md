@@ -13,7 +13,7 @@
 - 📦 **主流后端框架聚合**：内置 NestJS、Express、Koa、Fastify、Hono。
 - 🔷 **双语言支持**：全面支持 TypeScript 与 JavaScript (ESM)。
 - 🛠️ **多运行时与包管理器**：无缝适配 `pnpm`、`npm`、`yarn`、`bun`。
-- 🔄 **智能更新提示**：本地缓存 + 后台 worker 模式，零启动延迟，始终置顶显示。
+- 🔄 **智能更新提示**：本地缓存 + 后台 worker 模式，零启动延迟，并根据当前包管理器与调用方式（全局安装 vs `create`/`npx`/`dlx`）自动生成对应的升级命令。
 - 🛡️ **命令安全隔离**：二进制注册为 `create-qingmei`，与全局 `@qingmeitks/cli` 零冲突。
 
 ---
@@ -125,6 +125,9 @@ npm install
 # 监听模式开发
 npm run dev
 
+# 类型检查
+npm run typecheck
+
 # 生产构建
 npm run build
 
@@ -151,6 +154,12 @@ npm run sync:templates
 npm link
 create-qingmei
 ```
+
+---
+
+## 📐 架构设计文档
+
+详见 [DESIGN_ZH.md](./DESIGN_ZH.md) (或 [DESIGN.md](./DESIGN.md))。
 
 ---
 

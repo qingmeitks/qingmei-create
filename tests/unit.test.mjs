@@ -408,6 +408,10 @@ describe('checkUpdate', () => {
         path.join(testDistDir, 'checkUpdate.js'),
         path.join(workerTestDir, 'checkUpdate.js')
       );
+      fs.copyFileSync(
+        path.join(testDistDir, 'utils.js'),
+        path.join(workerTestDir, 'utils.js')
+      );
       fs.writeFileSync(
         path.join(workerTestDir, 'update-worker.js'),
         `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(marker)}, 'ok');\n`
@@ -460,6 +464,122 @@ describe('checkUpdate', () => {
       else process.env.NO_UPDATE_NOTIFIER = prevNoUpdate;
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it('getUpdateCommand adapts to package manager and global vs ephemeral runs', () => {
+    const pkg = '@qingmeitks/create';
+
+    // Ephemeral runs
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: 'npm/11.0.0 node/v24.0.0',
+        npmCommand: 'init',
+        execPath: '/usr/local/bin/create-qingmei',
+      }),
+      'npm create @qingmeitks@latest'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: 'npm/11.0.0 node/v24.0.0',
+        npmCommand: 'exec',
+        execPath: '/tmp/foo',
+      }),
+      'npm create @qingmeitks@latest'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: 'C:\\Users\\dev\\AppData\\Local\\npm-cache\\_npx\\abc\\node_modules\\.bin\\create-qingmei',
+      }),
+      'npm create @qingmeitks@latest'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: 'pnpm/10.0.0 node/v24.0.0',
+        npmCommand: '',
+        execPath: '/Users/dev/.cache/pnpm/dlx/123/node_modules/@qingmeitks/create/dist/index.js',
+      }),
+      'pnpm create @qingmeitks@latest'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: 'yarn/4.0.0 node/v24.0.0',
+        npmCommand: '',
+        execPath: '/tmp/xfs-abc123/dlx-123/node_modules/@qingmeitks/create/dist/index.js',
+      }),
+      'yarn create @qingmeitks@latest'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: 'bun/1.2.0',
+        npmCommand: '',
+        execPath: '/tmp/bunx-501-@qingmeitks/create@latest/node_modules/@qingmeitks/create/dist/index.js',
+      }),
+      'bun create @qingmeitks@latest'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: '/Users/dev/.bun/install/cache/@qingmeitks/create/dist/index.js',
+      }),
+      'bun create @qingmeitks@latest'
+    );
+
+    // Global installs
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: '/Users/dev/.local/share/pnpm/global/5/node_modules/@qingmeitks/create/dist/index.js',
+      }),
+      'pnpm add -g @qingmeitks/create'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: 'C:\\Users\\dev\\AppData\\Local\\Yarn\\Data\\global\\node_modules\\@qingmeitks\\create\\dist\\index.js',
+      }),
+      'yarn global add @qingmeitks/create'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: '/Users/dev/.bun/install/global/node_modules/@qingmeitks/create/dist/index.js',
+      }),
+      'bun add -g @qingmeitks/create'
+    );
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: '/opt/homebrew/lib/node_modules/@qingmeitks/create/dist/index.js',
+      }),
+      'npm i -g @qingmeitks/create'
+    );
+
+    // Fallback default with empty context
+    assert.equal(
+      checkUpdate.getUpdateCommand(pkg, {
+        userAgent: '',
+        npmCommand: '',
+        execPath: '',
+      }),
+      'npm i -g @qingmeitks/create'
+    );
+
+    // Non-scoped package fallback
+    assert.equal(
+      checkUpdate.getUpdateCommand('my-cli', {
+        userAgent: 'pnpm/10.0.0',
+        npmCommand: 'init',
+        execPath: '',
+      }),
+      'pnpm create my-cli@latest'
+    );
   });
 });
 

@@ -22,6 +22,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { PackageManagerType } from './types.js';
+import { pkgFromUserAgent } from './utils.js';
+
+export interface UpdateCommandContext {
+  userAgent?: string;
+  npmCommand?: string;
+  execPath?: string;
+}
 
 export interface UpdateInfo {
   hasUpdate: boolean;
@@ -198,4 +206,74 @@ export function isNewerVersion(latest: string, current: string): boolean {
   }
 
   return l.prerelease.length > c.prerelease.length;
+}
+
+/**
+ * Detect how the CLI was invoked and return the most helpful update command:
+ * - Ephemeral create/dlx/npx runs → `<pm> create @scope@latest`
+ * - Global installs → package-manager-specific global upgrade command
+ */
+export function getUpdateCommand(
+  pkgName: string,
+  context: UpdateCommandContext = {}
+): string {
+  const userAgent =
+    context.userAgent !== undefined
+      ? context.userAgent
+      : process.env.npm_config_user_agent;
+  const npmCommand = (
+    context.npmCommand !== undefined
+      ? context.npmCommand
+      : process.env.npm_command
+  )
+    ?.trim()
+    .toLowerCase();
+  const rawExecPath =
+    context.execPath !== undefined
+      ? context.execPath
+      : process.argv[1] || fileURLToPath(import.meta.url);
+  const execPath = rawExecPath.replace(/\\/g, '/').toLowerCase();
+
+  let pm: PackageManagerType | undefined = pkgFromUserAgent(userAgent);
+  if (!pm) {
+    if (execPath.includes('/pnpm/') || execPath.includes('/.local/share/pnpm')) {
+      pm = 'pnpm';
+    } else if (execPath.includes('/.bun/') || execPath.includes('/bunx-')) {
+      pm = 'bun';
+    } else if (execPath.includes('/.yarn/') || execPath.includes('/yarn/')) {
+      pm = 'yarn';
+    } else {
+      pm = 'npm';
+    }
+  }
+
+  const isEphemeral =
+    npmCommand === 'init' ||
+    npmCommand === 'exec' ||
+    execPath.includes('/_npx/') ||
+    execPath.includes('/dlx/') ||
+    execPath.includes('/pnpm/dlx') ||
+    execPath.includes('/bunx-') ||
+    execPath.includes('/.bun/install/cache/') ||
+    execPath.includes('/xfs-');
+
+  if (isEphemeral) {
+    const scopedCreate = pkgName.match(/^(@[^/]+)\/create$/);
+    const createSpec = scopedCreate
+      ? `${scopedCreate[1]}@latest`
+      : `${pkgName}@latest`;
+    return `${pm} create ${createSpec}`;
+  }
+
+  switch (pm) {
+    case 'pnpm':
+      return `pnpm add -g ${pkgName}`;
+    case 'yarn':
+      return `yarn global add ${pkgName}`;
+    case 'bun':
+      return `bun add -g ${pkgName}`;
+    case 'npm':
+    default:
+      return `npm i -g ${pkgName}`;
+  }
 }
