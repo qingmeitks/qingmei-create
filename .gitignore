@@ -21,6 +21,7 @@ lerna-debug.log*
 coverage/
 *.lcov
 test_output/
+.test-dist/
 
 # OS Files
 .DS_Store

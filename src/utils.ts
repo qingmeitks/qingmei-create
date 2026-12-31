@@ -82,6 +82,9 @@ export function emptyDir(dir: string): void {
 export function copyDir(srcDir: string, destDir: string): void {
   fs.mkdirSync(destDir, { recursive: true });
   for (const file of fs.readdirSync(srcDir)) {
+    if (file === '.git') {
+      continue;
+    }
     const srcFile = path.resolve(srcDir, file);
     const destFile = path.resolve(
       destDir,

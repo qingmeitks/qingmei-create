@@ -36,11 +36,13 @@
     "dev": "tsup --watch",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/test-scaffold.mjs",
+    "test:unit": "node --test tests/unit.test.mjs",
+    "test:e2e": "node scripts/test-scaffold.mjs",
+    "test": "npm run build && npm run test:unit && npm run test:e2e",
     "sync:blueprints": "node scripts/update-blueprints.mjs",
     "sync:templates": "node scripts/sync-templates.mjs",
     "start": "node ./dist/index.js",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "keywords": [
     "create",

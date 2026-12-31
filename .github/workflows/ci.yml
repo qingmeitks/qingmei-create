@@ -21,17 +21,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: 9
+          cache: 'npm'
 
       - name: Install dependencies
-        run: pnpm install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
 
       - name: Build CLI
-        run: pnpm run build
+        run: npm run build
 
-      - name: Run E2E Scaffolding Test (All 9 Templates)
-        run: pnpm test
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run E2E CLI tests (all 9 templates)
+        run: npm run test:e2e
+
+      - name: Verify publish tarball
+        run: npm pack --dry-run
